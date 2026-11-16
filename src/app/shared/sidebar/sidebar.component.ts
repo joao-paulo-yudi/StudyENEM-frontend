@@ -12,6 +12,12 @@ const NAV = [
   { id: 'questoes',   label: 'Banco de Questões',  icon: 'list' },
 ];
 
+/**
+ * 1º dia do próximo ENEM. Atualize quando o INEP publicar o edital do ano (normalmente entre maio e junho)
+ * e troque "estimated" para false. A previsão de 2027 segue o padrão de 2026 (domingos de novembro).
+ */
+const NEXT_ENEM = { firstDay: '2027-11-07', estimated: true };
+
 @Component({
   selector: 'app-sidebar',
   standalone: true,
@@ -45,10 +51,20 @@ export class SidebarComponent {
     const n = this.studentName.trim().split(' ');
     return (n[0]?.[0] ?? '') + (n[1]?.[0] ?? '');
   }
+  /** Dias até o 1º dia do próximo ENEM, contados entre datas locais (sem desvio de fuso). */
   get daysLeft() {
-    const target = new Date('2026-11-08');
+    const [y, m, d] = NEXT_ENEM.firstDay.split('-').map(Number);
+    const target = new Date(y, m - 1, d);
     const now = new Date();
-    return Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86400000));
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((target.getTime() - today.getTime()) / 86400000));
+  }
+
+  /** Ex.: "1º dia · 7 nov 2027 · previsão". */
+  get enemDateLabel() {
+    const [y, m, d] = NEXT_ENEM.firstDay.split('-').map(Number);
+    const month = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+    return `1º dia · ${d} ${month} ${y}` + (NEXT_ENEM.estimated ? ' · previsão' : '');
   }
 
   get toggleLabel() {
