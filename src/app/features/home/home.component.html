@@ -43,7 +43,7 @@
         <div class="stat-sub">média das áreas · escala do ENEM</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-label">Horas estudadas</div>
+        <div class="stat-label">Tempo em simulados</div>
         <div class="stat-value">{{ studyHours() }}h</div>
         <div class="stat-sub">
           {{ d.averageTimePerQuestion != null ? duration(d.averageTimePerQuestion) + ' por questão' : 'tempo total' }}
@@ -131,12 +131,12 @@
             </svg>
           </div>
           <div class="reco-body">
-            <div class="reco-label">Recomendação inteligente</div>
+            <div class="reco-label">Sugestão a partir dos seus simulados</div>
             <div class="reco-title">
-              Foque em <span class="reco-area">{{ w.short }}</span>, só {{ w.pct }}% de aproveitamento
+              Foque em <span class="reco-area">{{ w.short }}</span>: {{ w.pct }}% de aproveitamento
             </div>
             <div class="reco-sub">
-              Um simulado focado pode melhorar sua média geral{{ w.tri ? ' (nota TRI atual: ' + fmt(w.tri.score) + ')' : '' }}.
+              É a área com menor aproveitamento nos seus simulados até agora{{ w.tri ? ' (nota TRI estimada: ' + fmt(w.tri.score) + ')' : '' }}. Um simulado focado ajuda a praticar esses conteúdos.
             </div>
           </div>
           <button class="btn btn-primary btn-md" (click)="trainArea(w.areaCode)">Treinar área</button>
