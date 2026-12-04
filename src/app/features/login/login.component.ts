@@ -1,16 +1,18 @@
 import { Component, ElementRef, NgZone, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, AuthResponseDto, SocialProvider } from '../../core/api.service';
 import { GoogleAuthService } from '../../core/google-auth.service';
 import { StudentService } from '../../core/student.service';
 import { environment } from '../../../environments/environment';
+import { CookieConsentService } from '../../core/legal';
+import { ConsentFieldsComponent, consentError, emptyConsent, toConsentDto } from '../../shared/consent/consent-fields.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink, ConsentFieldsComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
@@ -18,8 +20,10 @@ export class LoginComponent implements OnInit {
   private api = inject(ApiService);
   private student = inject(StudentService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private google = inject(GoogleAuthService);
   private zone = inject(NgZone);
+  readonly cookies = inject(CookieConsentService);
 
   private googleClientId: string | null = null;
 
@@ -32,9 +36,15 @@ export class LoginComponent implements OnInit {
   email = environment.loginPrefill?.email ?? '';
   password = environment.loginPrefill?.password ?? '';
   name = '';
+  /** Aceite no cadastro por e-mail: começa vazio, nada pré-marcado. */
+  consent = emptyConsent();
+  /** Primeiro login com o Google: guarda o ID token até o usuário aceitar os termos. */
+  googlePending = signal<string | null>(null);
+  googleConsent = emptyConsent();
   showPw = signal(false);
   loading = signal(false);
   error = signal('');
+  info = signal('');
   /**
    * Provedores de login social exibidos: só os que o servidor informa como configurados.
    * Sem nenhum, a tela mostra apenas o formulário de e-mail e senha.
@@ -42,6 +52,12 @@ export class LoginComponent implements OnInit {
   providers = signal<SocialProvider[]>([]);
 
   ngOnInit() {
+    if (this.route.snapshot.queryParamMap.get('conta') === 'excluida') {
+      this.info.set('Sua conta e todos os seus dados foram excluídos.');
+      // Na volta da exclusão, os campos não vêm preenchidos com a conta de demonstração.
+      this.email = '';
+      this.password = '';
+    }
     this.api.getAuthConfig().subscribe({
       next: config => {
         this.googleClientId = config.googleClientId;
@@ -54,6 +70,7 @@ export class LoginComponent implements OnInit {
 
   toggleMode() {
     this.mode.set(this.mode() === 'login' ? 'signup' : 'login');
+    this.consent = emptyConsent();
     this.error.set('');
   }
 
@@ -70,8 +87,10 @@ export class LoginComponent implements OnInit {
       });
     } else {
       if (!this.name.trim() || !this.email.trim() || !this.password) { this.error.set('Preencha nome, e-mail e senha.'); return; }
+      const consentProblem = consentError(this.consent);
+      if (consentProblem) { this.error.set(consentProblem); return; }
       this.loading.set(true);
-      this.api.register({ name: this.name.trim(), email: this.email.trim(), password: this.password }).subscribe({
+      this.api.register({ name: this.name.trim(), email: this.email.trim(), password: this.password, consent: toConsentDto(this.consent) }).subscribe({
         next: u => this.onAuth(u),
         error: err => { this.loading.set(false); this.error.set(err?.error?.message ?? 'Não foi possível criar a conta.'); },
       });
@@ -86,14 +105,46 @@ export class LoginComponent implements OnInit {
       .catch(() => this.providers.update(list => list.filter(p => p !== 'google')));
   }
 
+  /** O usuário escolheu o Google: registra a permissão e só então o script é carregado. */
+  enableGoogle() {
+    this.cookies.save({ ...this.cookies.choices, google: true });
+  }
+
   private loginWithGoogle(credential: string) {
     if (this.loading()) return;
     this.error.set('');
     this.loading.set(true);
     this.api.googleLogin({ credential }).subscribe({
       next: u => this.onAuth(u),
-      error: err => { this.loading.set(false); this.error.set(err?.error?.message ?? 'Não foi possível entrar com o Google.'); },
+      error: err => {
+        this.loading.set(false);
+        // Conta nova: o servidor pede o aceite antes de criar o cadastro.
+        if (err?.status === 409 && err?.error?.code === 'consent_required') {
+          this.googleConsent = emptyConsent();
+          this.googlePending.set(credential);
+          return;
+        }
+        this.error.set(err?.error?.message ?? 'Não foi possível entrar com o Google.');
+      },
     });
+  }
+
+  confirmGoogleSignup() {
+    const credential = this.googlePending();
+    if (!credential || this.loading()) return;
+    const problem = consentError(this.googleConsent);
+    if (problem) { this.error.set(problem); return; }
+    this.error.set('');
+    this.loading.set(true);
+    this.api.googleLogin({ credential, consent: toConsentDto(this.googleConsent) }).subscribe({
+      next: u => this.onAuth(u),
+      error: err => { this.loading.set(false); this.error.set(err?.error?.message ?? 'Não foi possível criar a conta com o Google.'); },
+    });
+  }
+
+  cancelGoogleSignup() {
+    this.googlePending.set(null);
+    this.error.set('');
   }
 
   private onAuth(response: AuthResponseDto) {

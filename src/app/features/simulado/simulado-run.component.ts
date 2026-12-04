@@ -1,16 +1,17 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ExamStateService } from '../../core/exam-state.service';
-import { areaColor, areaShort, areaSoft } from '../../core/areas.config';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
 import { formatClock, formatDuration } from '../../core/format';
 import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
+import { AutofocusDirective } from '../../shared/a11y/autofocus.directive';
 
 @Component({
   selector: 'app-simulado-run',
   standalone: true,
-  imports: [CommonModule, MarkdownPipe],
+  imports: [CommonModule, MarkdownPipe, AutofocusDirective],
   templateUrl: './simulado-run.component.html',
   styleUrl: './simulado-run.component.css',
 })
@@ -30,6 +31,13 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
   submitError = signal('');
   showQuitModal = signal(false);
   showSubmitModal = signal(false);
+
+  /** Esc fecha os diálogos de confirmação (não o de tempo esgotado, que está enviando). */
+  @HostListener('document:keydown.escape')
+  closeDialogs() {
+    this.showQuitModal.set(false);
+    this.showSubmitModal.set(false);
+  }
   alertDismissed = signal(false);
   timeUp = signal(false);
 
@@ -152,6 +160,7 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
 
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
   readonly areaShort = areaShort;
   readonly duration = formatDuration;
 }

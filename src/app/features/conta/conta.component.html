@@ -1,0 +1,127 @@
+<div class="page conta">
+  <header class="conta-head">
+    <h1 class="conta-title">Conta e privacidade</h1>
+    <p class="conta-sub">Seus dados, os termos que você aceitou e o controle sobre o que guardamos.</p>
+  </header>
+
+  @if (loadError()) {
+    <div class="card conta-card">
+      <p role="alert">Não foi possível carregar sua conta.
+        <button type="button" class="btn-link" (click)="load()">Tentar de novo</button></p>
+    </div>
+  } @else if (!account()) {
+    <div class="card conta-card"><p class="muted" role="status">Carregando...</p></div>
+  }
+
+  @if (account(); as a) {
+    <!-- Termos pendentes: aparece no topo só quando há uma versão nova a aceitar -->
+    @if (a.consentRequired) {
+      <section class="card conta-card conta-attention" aria-labelledby="sec-termos-novos">
+        <h2 id="sec-termos-novos" class="conta-h2">Aceite pendente</h2>
+        <p class="conta-text">
+          @if (a.termsVersion) {
+            Os Termos de Uso e a Política de Privacidade foram atualizados (versão {{ a.currentTermsVersion }}).
+          } @else {
+            Sua conta foi criada antes dos Termos de Uso e da Política de Privacidade atuais.
+          }
+          Leia os documentos e confirme abaixo. Se preferir não aceitar, você pode baixar seus dados e excluir a conta.
+        </p>
+        <form (ngSubmit)="acceptTerms()" class="conta-form">
+          <app-consent-fields [state]="consent" idPrefix="conta" />
+          @if (consentMsg()) { <p class="conta-error" role="alert">{{ consentMsg() }}</p> }
+          <div><button class="btn btn-dark btn-md" type="submit" [disabled]="consentBusy()">
+            {{ consentBusy() ? 'Registrando...' : 'Confirmar aceite' }}</button></div>
+        </form>
+      </section>
+    }
+
+    <div class="conta-grid">
+      <section class="card conta-card" aria-labelledby="sec-dados">
+        <h2 id="sec-dados" class="conta-h2">Seus dados</h2>
+        <dl class="conta-dl">
+          <dt>Nome</dt><dd>{{ a.name }}</dd>
+          <dt>E-mail</dt><dd>{{ a.email }}</dd>
+          <dt>Acesso</dt><dd>{{ accessLabel(a) }}</dd>
+          <dt>Faixa etária</dt><dd>{{ ageLabel(a) }}</dd>
+          <dt>Conta criada em</dt><dd>{{ a.createdAt | date: 'dd/MM/yyyy' }}</dd>
+          <dt>Simulados</dt><dd>{{ a.attemptCount }} {{ a.attemptCount === 1 ? 'realizado' : 'realizados' }}</dd>
+        </dl>
+        <p class="conta-note">É só isso que guardamos, além das respostas e dos resultados dos seus simulados.</p>
+      </section>
+
+      <section class="card conta-card" aria-labelledby="sec-termos">
+        <h2 id="sec-termos" class="conta-h2">Termos e privacidade</h2>
+        <p class="conta-text">
+          @if (a.termsAcceptedAt && !a.consentRequired) {
+            Você aceitou a versão {{ a.termsVersion }} em {{ a.termsAcceptedAt | date: 'dd/MM/yyyy' }}.
+          } @else {
+            Aceite pendente: veja o aviso no topo desta página.
+          }
+        </p>
+        <ul class="conta-links">
+          @for (d of docs; track d.slug) {
+            <li><a [routerLink]="['/legal', d.slug]">{{ d.title }}</a></li>
+          }
+        </ul>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="cookies.openPanel()">Preferências de cookies</button>
+      </section>
+    </div>
+
+    <section class="card conta-card" aria-labelledby="sec-copia">
+      <h2 id="sec-copia" class="conta-h2">Baixar meus dados</h2>
+      <p class="conta-text">
+        Gera um arquivo JSON com seu cadastro, todos os simulados, as respostas marcadas e os resultados.
+        Você pode guardá-lo ou levá-lo para outro serviço.
+      </p>
+      <div class="conta-row">
+        <button type="button" class="btn btn-ghost btn-md" (click)="downloadData()" [disabled]="exportBusy()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          {{ exportBusy() ? 'Gerando...' : 'Baixar cópia (JSON)' }}
+        </button>
+        @if (exportMsg()) { <span class="conta-note" role="status">{{ exportMsg() }}</span> }
+      </div>
+    </section>
+
+    <!-- Zona de exclusão: recolhida por padrão, sem destaque, mas sem obstáculos artificiais -->
+    <details class="card conta-card conta-danger">
+      <summary class="conta-summary">Excluir minha conta</summary>
+      <div class="conta-danger-body">
+        @if (a.isDemo) {
+          <p class="conta-text">Esta é uma conta de demonstração compartilhada e não pode ser excluída.</p>
+        } @else {
+          <p class="conta-text">
+            A exclusão apaga <strong>na hora e de forma definitiva</strong> seu cadastro, os {{ a.attemptCount }}
+            simulados, as respostas e os resultados. Não dá para desfazer. Se quiser, baixe seus dados antes.
+          </p>
+          <form (ngSubmit)="deleteAccount()" class="conta-form">
+            <label class="conta-field">
+              <span>Para confirmar, digite <strong>EXCLUIR</strong></span>
+              <input type="text" name="confirmation" [(ngModel)]="confirmation" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </label>
+            @if (a.hasPassword) {
+              <label class="conta-field">
+                <span>Sua senha</span>
+                <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" />
+              </label>
+            }
+            @if (deleteError()) { <p class="conta-error" role="alert">{{ deleteError() }}</p> }
+            <div>
+              <button type="submit" class="btn btn-md btn-danger" [disabled]="!canDelete || deleteBusy()">
+                {{ deleteBusy() ? 'Excluindo...' : 'Excluir conta definitivamente' }}
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </details>
+
+    <p class="conta-foot">
+      Dúvidas sobre seus dados?
+      @if (LEGAL.contactEmail) {
+        <a [href]="'mailto:' + LEGAL.contactEmail">{{ LEGAL.contactEmail }}</a>
+      } @else {
+        Veja o <a routerLink="/legal/privacidade">item 11 da Política de Privacidade</a>.
+      }
+    </p>
+  }
+</div>

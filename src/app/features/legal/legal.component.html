@@ -1,0 +1,313 @@
+<div class="legal-page" [class.legal-standalone]="!student.isLoggedIn">
+  @if (!student.isLoggedIn) {
+    <header class="legal-top">
+      <a routerLink="/login" class="legal-brand">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#0F1B3D"/>
+          <path d="M11 26 L11 14 L17 14 L17 26 Z" fill="#F26B3A"/>
+          <path d="M20 26 L20 18 L26 18 L26 26 Z" fill="#FFD166"/>
+          <path d="M29 26 L29 10 L31 10 L31 26 Z" fill="#8DD5C0"/>
+        </svg>
+        StudyENEM
+      </a>
+      <a routerLink="/login" class="legal-back">← Voltar para o login</a>
+    </header>
+  }
+
+  <nav class="legal-tabs" aria-label="Documentos">
+    @for (d of docs; track d.slug) {
+      <a [routerLink]="['/legal', d.slug]" class="legal-tab" [class.legal-tab-active]="doc() === d.slug"
+         [attr.aria-current]="doc() === d.slug ? 'page' : null">{{ d.short }}</a>
+    }
+  </nav>
+
+  <article class="legal-doc card">
+    <h1>{{ title }}</h1>
+    <p class="legal-meta">Versão {{ LEGAL.version }} · atualizada em {{ LEGAL.updatedAt }}</p>
+
+    @switch (doc()) {
+      <!-- ───────────────────────── Privacidade ───────────────────────── -->
+      @case ('privacidade') {
+        <p class="legal-lead">
+          Esta política explica, em linguagem direta, quais dados pessoais o {{ LEGAL.product }} trata,
+          por quê, por quanto tempo e como você exerce seus direitos previstos na Lei Geral de Proteção
+          de Dados (LGPD — Lei nº 13.709/2018).
+        </p>
+
+        <h2>1. Quem é o responsável pelos dados</h2>
+        <p>
+          O {{ LEGAL.product }} é um {{ LEGAL.nature }}, desenvolvido como Trabalho de Conclusão de Curso
+          do {{ LEGAL.course }} do {{ LEGAL.institution }}, por {{ authors }}, sob orientação da
+          {{ LEGAL.advisor }}. A equipe do projeto atua como controladora dos dados tratados no serviço.
+          Veja a página <a routerLink="/legal/sobre">Sobre</a> para os dados completos de identificação.
+        </p>
+
+        <h2>2. Dados que coletamos</h2>
+        <ul>
+          <li><strong>Cadastro com e-mail:</strong> nome, e-mail e senha. A senha nunca é guardada em texto:
+            armazenamos apenas um resumo criptográfico (PBKDF2-SHA256 com sal).</li>
+          <li><strong>Login com Google (opcional):</strong> nome, e-mail e o identificador da sua conta Google.
+            Não recebemos sua senha do Google nem guardamos sua foto.</li>
+          <li><strong>Faixa etária e aceite:</strong> se você é maior de 18 anos ou tem entre 13 e 17 anos, a
+            versão dos termos que você aceitou, a data do aceite e, para adolescentes, a declaração de que um
+            responsável autorizou o uso. Não pedimos data de nascimento.</li>
+          <li><strong>Dados de estudo:</strong> simulados realizados (modo, área, tópico, idioma, datas e
+            duração), as alternativas marcadas, o tempo gasto por questão e os resultados calculados a partir
+            deles (acertos por área, estimativa de nota pela TRI).</li>
+          <li><strong>Dados técnicos:</strong> o servidor web pode registrar endereço IP, data e hora e o
+            endereço requisitado, para segurança e diagnóstico de falhas.</li>
+        </ul>
+        <p>
+          <strong>Não coletamos</strong> CPF, telefone, endereço, data de nascimento, localização, fotos,
+          dados de pagamento ou dados pessoais sensíveis. Não há anúncios nem ferramentas de rastreamento.
+        </p>
+
+        <h2>3. Para que usamos e com qual base legal</h2>
+        <div class="table-scroll">
+          <table class="legal-table">
+            <thead><tr><th scope="col">Finalidade</th><th scope="col">Dados</th><th scope="col">Base legal (LGPD)</th></tr></thead>
+            <tbody>
+              <tr><td>Criar e manter sua conta, autenticar o acesso</td><td>Cadastro</td><td>Execução dos Termos de Uso (art. 7º, V)</td></tr>
+              <tr><td>Aplicar simulados, mostrar desempenho, índices de dificuldade e o plano de estudos</td><td>Dados de estudo</td><td>Execução dos Termos de Uso (art. 7º, V)</td></tr>
+              <tr><td>Verificar a idade mínima e o consentimento do responsável</td><td>Faixa etária e aceite</td><td>Consentimento (art. 7º, I e art. 14, § 1º)</td></tr>
+              <tr><td>Oferecer o Login com Google</td><td>Dados do Google</td><td>Consentimento (art. 7º, I)</td></tr>
+              <tr><td>Proteger o serviço contra abuso e corrigir falhas</td><td>Dados técnicos</td><td>Legítimo interesse (art. 7º, IX)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          As análises (Learning Analytics) são feitas automaticamente a partir das suas respostas e servem
+          apenas para <strong>sugerir</strong> o que estudar. Elas não produzem nenhum efeito jurídico e você
+          decide se segue ou não as sugestões. Não publicamos dados que identifiquem usuários; se dados de uso
+          forem empregados em estudos acadêmicos, serão agregados e anonimizados.
+        </p>
+
+        <h2>4. Com quem compartilhamos</h2>
+        <p>Não vendemos nem alugamos dados pessoais, e não os usamos para publicidade. Os dados só chegam a terceiros nestes casos:</p>
+        <ul>
+          <li><strong>Google</strong>, somente se você permitir e usar o Login com Google. O Google trata os
+            dados da sua conta conforme a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener noreferrer">política de privacidade dele</a>
+            e pode processá-los fora do Brasil (transferência internacional, art. 33 da LGPD).</li>
+          <li><strong>Infraestrutura de hospedagem</strong> onde o sistema e o banco de dados funcionam, que
+            apenas armazena os dados em nosso nome.</li>
+          <li><strong>Autoridades</strong>, quando houver obrigação legal ou ordem judicial.</li>
+        </ul>
+
+        <h2>5. Por quanto tempo guardamos</h2>
+        <ul>
+          <li>Cadastro e dados de estudo: enquanto sua conta existir.</li>
+          <li>Ao excluir a conta, o cadastro, os simulados, as respostas e os resultados são apagados do banco
+            de dados na hora, de forma definitiva.</li>
+          <li>Registros técnicos do servidor: pelo tempo necessário à segurança e ao diagnóstico de falhas,
+            no máximo 6 meses.</li>
+          <li>Se o projeto for encerrado, as contas e os dados serão eliminados.</li>
+        </ul>
+
+        <h2>6. Como protegemos</h2>
+        <p>
+          Senhas com hash e sal, acesso por token que expira em 8 horas, e cada pessoa só consegue ver os
+          próprios simulados e resultados. Nenhum sistema é totalmente imune a incidentes; se algum ocorrer e
+          puder causar risco ou dano relevante, avisaremos os afetados e a ANPD, como prevê o art. 48 da LGPD.
+        </p>
+
+        <h2>7. Crianças e adolescentes</h2>
+        <p>
+          O {{ LEGAL.product }} é voltado a estudantes que se preparam para o ENEM. <strong>Menores de
+          {{ LEGAL.minAge }} anos não podem criar conta.</strong> Quem tem entre {{ LEGAL.minAge }} e 17 anos só
+          pode se cadastrar com o consentimento de pai, mãe ou responsável legal, declarado no cadastro
+          (art. 14 da LGPD). Tratamos apenas os dados necessários ao estudo, não usamos dados de adolescentes
+          para publicidade e o responsável pode, a qualquer momento, pedir acesso aos dados ou a exclusão da
+          conta. Se soubermos que uma conta pertence a uma criança, ela será excluída.
+        </p>
+
+        <h2>8. Seus direitos</h2>
+        <p>A LGPD (art. 18) garante a você, entre outros, os direitos abaixo. A maioria pode ser exercida na própria tela <a routerLink="/conta">Conta e privacidade</a>:</p>
+        <ul>
+          <li><strong>Acesso e portabilidade:</strong> “Baixar meus dados” gera um arquivo JSON com tudo o que guardamos sobre você.</li>
+          <li><strong>Eliminação:</strong> “Excluir minha conta” apaga sua conta e todo o histórico.</li>
+          <li><strong>Revogação do consentimento:</strong> você pode desligar o Login com Google em “Preferências de cookies” ou excluir a conta.</li>
+          <li><strong>Correção, informação e oposição:</strong> pelo canal de contato abaixo.</li>
+          <li><strong>Reclamação:</strong> você também pode recorrer à Autoridade Nacional de Proteção de Dados
+            (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer">ANPD</a>).</li>
+        </ul>
+
+        <h2>9. Cookies e armazenamento local</h2>
+        <p>Veja a <a routerLink="/legal/cookies">Política de Cookies</a>.</p>
+
+        <h2>10. Mudanças nesta política</h2>
+        <p>
+          Cada versão traz data e número. Se houver mudança relevante, avisaremos no aplicativo e pediremos um
+          novo aceite antes de continuar tratando seus dados para a nova finalidade.
+        </p>
+
+        <h2>11. Contato</h2>
+        <ng-container *ngTemplateOutlet="contato" />
+      }
+
+      <!-- ───────────────────────── Termos ───────────────────────── -->
+      @case ('termos') {
+        <p class="legal-lead">
+          Ao criar uma conta, você concorda com estes termos. Leia com atenção; eles são curtos de propósito.
+        </p>
+
+        <h2>1. O que é o {{ LEGAL.product }}</h2>
+        <p>
+          Uma plataforma web gratuita de apoio ao estudo para o ENEM: você resolve simulados com questões de
+          provas oficiais, acompanha seu desempenho por área e tópico e recebe sugestões de estudo baseadas
+          nos seus resultados. É um {{ LEGAL.nature }}, ligado a um Trabalho de Conclusão de Curso
+          (<a routerLink="/legal/sobre">saiba mais</a>).
+        </p>
+        <p>
+          O {{ LEGAL.product }} <strong>não é afiliado</strong> ao Instituto Nacional de Estudos e Pesquisas
+          Educacionais Anísio Teixeira (INEP) nem ao Ministério da Educação. As questões e os parâmetros de
+          dificuldade vêm de provas e microdados públicos divulgados pelo INEP.
+        </p>
+
+        <h2>2. Limites do serviço</h2>
+        <ul>
+          <li>A nota estimada pela TRI é uma <strong>aproximação</strong> com os parâmetros públicos dos itens
+            e não reproduz a nota oficial do ENEM.</li>
+          <li>Os índices de dificuldade e as sugestões do plano de estudos são calculados a partir das suas
+            próprias respostas; com poucos simulados eles têm pouca precisão. Não há garantia de aumento de
+            nota nem de aprovação.</li>
+          <li>Por ser um projeto acadêmico, o serviço pode ficar indisponível, mudar ou ser encerrado. Se for
+            encerrado, avisaremos com antecedência sempre que possível.</li>
+        </ul>
+
+        <h2>3. Sua conta</h2>
+        <ul>
+          <li>É preciso ter pelo menos {{ LEGAL.minAge }} anos. Entre {{ LEGAL.minAge }} e 17 anos, o cadastro exige o
+            consentimento de pai, mãe ou responsável legal.</li>
+          <li>Use dados verdadeiros, mantenha sua senha em segredo e não compartilhe a conta.</li>
+          <li>Você pode baixar seus dados ou excluir a conta quando quiser, em <a routerLink="/conta">Conta e privacidade</a>.</li>
+        </ul>
+
+        <h2>4. Uso aceitável</h2>
+        <p>Não é permitido: tentar acessar dados de outras pessoas, sobrecarregar ou atacar o sistema, automatizar
+          o uso de forma abusiva, ou usar o serviço para qualquer fim ilegal. Contas que violarem estes termos
+          podem ser suspensas.</p>
+
+        <h2>5. Conteúdo</h2>
+        <p>As questões do ENEM pertencem aos seus autores e ao INEP e são reproduzidas para fins educacionais.
+          O código e a interface do {{ LEGAL.product }} são da equipe do projeto.</p>
+
+        <h2>6. Privacidade</h2>
+        <p>O tratamento dos seus dados segue a <a routerLink="/legal/privacidade">Política de Privacidade</a>, que faz parte destes termos.</p>
+
+        <h2>7. Responsabilidade</h2>
+        <p>O serviço é oferecido gratuitamente e “no estado em que se encontra”. Isso não afasta os direitos que a
+          lei brasileira garante a você, incluindo os do Código de Defesa do Consumidor quando aplicáveis.</p>
+
+        <h2>8. Mudanças nos termos</h2>
+        <p>Mudanças relevantes serão avisadas no aplicativo e exigirão um novo aceite. Se não concordar, você pode
+          excluir sua conta.</p>
+
+        <h2>9. Lei aplicável e contato</h2>
+        <p>Estes termos seguem as leis da República Federativa do Brasil.</p>
+        <ng-container *ngTemplateOutlet="contato" />
+      }
+
+      <!-- ───────────────────────── Cookies ───────────────────────── -->
+      @case ('cookies') {
+        <p class="legal-lead">
+          O {{ LEGAL.product }} não usa cookies de publicidade nem de análise de audiência. Guardamos apenas o
+          essencial no seu navegador, e o único recurso de terceiros, o Login com Google, só é carregado se
+          você permitir.
+        </p>
+
+        <h2>Itens que o {{ LEGAL.product }} guarda no seu navegador</h2>
+        <div class="table-scroll">
+          <table class="legal-table">
+            <thead><tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Para quê</th><th scope="col">Duração</th></tr></thead>
+            <tbody>
+              <tr><td><code>studyenem_session</code></td><td>Necessário · armazenamento local</td><td>Mantém você conectado (token de acesso, nome e e-mail).</td><td>Até sair da conta; o acesso expira em 8 h</td></tr>
+              <tr><td><code>studyenem:consent</code></td><td>Necessário · armazenamento local</td><td>Lembra as escolhas feitas neste aviso.</td><td>Até você mudar ou limpar o navegador</td></tr>
+              <tr><td><code>studyenem:sidebar-collapsed</code></td><td>Necessário · armazenamento local</td><td>Lembra se a barra lateral está recolhida.</td><td>Até você limpar o navegador</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Recursos de terceiros (opcionais)</h2>
+        <div class="table-scroll">
+          <table class="legal-table">
+            <thead><tr><th scope="col">Recurso</th><th scope="col">Quem</th><th scope="col">O que faz</th><th scope="col">Quando carrega</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>Login com Google</td>
+                <td>Google LLC (accounts.google.com)</td>
+                <td>Mostra o botão “Continuar com Google” e conclui o login. O Google pode ler e gravar cookies próprios
+                  (<a href="https://policies.google.com/technologies/cookies?hl=pt-BR" target="_blank" rel="noopener noreferrer">política de cookies do Google</a>).</td>
+                <td>Só depois que você permite e escolhe entrar com o Google</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A fonte tipográfica e a biblioteca de gráficos são servidas pelo próprio {{ LEGAL.product }}, sem
+          contato com servidores de terceiros.
+        </p>
+
+        <h2>Como mudar suas escolhas</h2>
+        <p>
+          Você pode rever a qualquer momento:
+          <button type="button" class="btn-link legal-inline-btn" (click)="cookies.openPanel()">abrir as preferências de cookies</button>.
+          Ao desligar o Login com Google, o script do Google deixa de ser carregado nas próximas visitas. Você também
+          pode apagar os dados do site nas configurações do navegador (isso encerra sua sessão).
+        </p>
+        <ng-container *ngTemplateOutlet="contato" />
+      }
+
+      <!-- ───────────────────────── Sobre ───────────────────────── -->
+      @case ('sobre') {
+        <p class="legal-lead">
+          Plataforma web de apoio ao planejamento de estudos para o ENEM baseada em Learning Analytics.
+        </p>
+        <dl class="legal-facts">
+          <dt>Natureza</dt><dd>{{ LEGAL.nature }} — não há venda de planos, anúncios ou cobrança.</dd>
+          <dt>Instituição</dt><dd>{{ LEGAL.institution }}</dd>
+          <dt>Curso</dt><dd>{{ LEGAL.course }} — Trabalho de Conclusão de Curso</dd>
+          <dt>Autores</dt><dd>{{ authors }}</dd>
+          <dt>Orientação</dt><dd>{{ LEGAL.advisor }}</dd>
+          <dt>Código-fonte</dt><dd><a [href]="LEGAL.sourceUrl" target="_blank" rel="noopener noreferrer">{{ LEGAL.sourceUrl }}</a></dd>
+          <dt>Contato</dt><dd><ng-container *ngTemplateOutlet="contatoCurto" /></dd>
+        </dl>
+
+        <h2>Independência</h2>
+        <p>O {{ LEGAL.product }} não é afiliado, patrocinado nem endossado pelo INEP ou pelo Ministério da Educação.
+          “ENEM” é usado apenas para indicar o exame ao qual o conteúdo se refere.</p>
+
+        <h2>Acessibilidade</h2>
+        <p>
+          Buscamos seguir as diretrizes WCAG 2.1 nível AA: navegação completa por teclado (com o atalho
+          “Pular para o conteúdo”), contraste mínimo de 4,5:1 nos textos e rótulos para leitores de tela.
+          Limitação conhecida: parte das imagens das questões ainda não tem descrição textual detalhada;
+          nesses casos o leitor de tela anuncia que a imagem não foi descrita. Encontrou uma barreira? Fale com a gente.
+        </p>
+      }
+    }
+  </article>
+
+  <footer class="legal-foot">
+    <button type="button" class="btn-link" (click)="cookies.openPanel()">Preferências de cookies</button>
+  </footer>
+</div>
+
+<ng-template #contato>
+  <p>
+    Dúvidas, pedidos de correção ou qualquer solicitação sobre seus dados:
+    <ng-container *ngTemplateOutlet="contatoCurto" />.
+    @if (!LEGAL.contactEmail) {
+      O canal é público: <strong>não escreva dados pessoais</strong> na mensagem. Para acesso, portabilidade
+      ou exclusão, use a tela <a routerLink="/conta">Conta e privacidade</a>, que não depende de contato.
+    }
+    Respondemos em até 15 dias.
+  </p>
+</ng-template>
+
+<ng-template #contatoCurto>
+  @if (LEGAL.contactEmail) {
+    <a [href]="'mailto:' + LEGAL.contactEmail">{{ LEGAL.contactEmail }}</a>
+  } @else {
+    <a [href]="LEGAL.contactUrl" target="_blank" rel="noopener noreferrer">canal de solicitações do projeto</a>
+  }
+</ng-template>

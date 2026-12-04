@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService, AttemptResultDto, TopicResultDto } from '../../core/api.service';
-import { areaColor, areaShort, areaSoft } from '../../core/areas.config';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
 import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/format';
 
 type Tab = 'areas' | 'conteudos' | 'gabarito' | 'sugestoes';
@@ -65,6 +65,7 @@ export class ResultadoComponent implements OnInit {
   readonly areaShort = areaShort;
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
   readonly scoreColor = scoreColor;
   readonly duration = formatDuration;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }

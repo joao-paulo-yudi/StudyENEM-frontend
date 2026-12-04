@@ -11,5 +11,11 @@ export const routes: Routes = [
   { path: 'plano',       canActivate: [authGuard], loadComponent: () => import('./features/plano/plano.component').then(m => m.PlanoComponent) },
   { path: 'desempenho',  canActivate: [authGuard], loadComponent: () => import('./features/desempenho/desempenho.component').then(m => m.DesempenhoComponent) },
   { path: 'questoes',    canActivate: [authGuard], loadComponent: () => import('./features/questoes/questoes.component').then(m => m.QuestoesComponent) },
+  { path: 'conta',       canActivate: [authGuard], loadComponent: () => import('./features/conta/conta.component').then(m => m.ContaComponent) },
+  // Documentos legais: públicos, abertos também sem login.
+  { path: 'legal',       redirectTo: 'legal/privacidade', pathMatch: 'full' },
+  { path: 'legal/:doc',  loadComponent: () => import('./features/legal/legal.component').then(m => m.LegalComponent) },
+  { path: 'privacidade', redirectTo: 'legal/privacidade' },
+  { path: 'termos',      redirectTo: 'legal/termos' },
   { path: '**', redirectTo: 'home' }
 ];
