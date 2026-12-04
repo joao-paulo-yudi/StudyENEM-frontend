@@ -44,6 +44,15 @@ export class StudentService {
     localStorage.setItem(this.KEY, JSON.stringify(session));
   }
 
+  /** Atualiza os dados do usuário guardados na sessão (por exemplo, após aceitar novos termos). */
+  updateUser(user: AuthUserDto) {
+    const s = this.session();
+    if (!s) return;
+    const session: Session = { ...s, user };
+    this.session.set(session);
+    localStorage.setItem(this.KEY, JSON.stringify(session));
+  }
+
   clear() {
     this.session.set(null);
     localStorage.removeItem(this.KEY);
