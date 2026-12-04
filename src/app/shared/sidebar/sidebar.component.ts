@@ -1,8 +1,9 @@
 import { Component, ElementRef, Input, ViewChild, computed, effect, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StudentService } from '../../core/student.service';
 import { LayoutService } from '../../core/layout.service';
+import { CookieConsentService } from '../../core/legal';
 
 const NAV = [
   { id: 'home',       label: 'Início',            icon: 'home' },
@@ -21,7 +22,7 @@ const NEXT_ENEM = { firstDay: '2027-11-07', estimated: true };
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.css',
 })
@@ -30,6 +31,7 @@ export class SidebarComponent {
   private router = inject(Router);
   private studentService = inject(StudentService);
   readonly layout = inject(LayoutService);
+  readonly cookies = inject(CookieConsentService);
   readonly nav = NAV;
 
   @ViewChild('toggleBtn') private toggleBtn?: ElementRef<HTMLButtonElement>;

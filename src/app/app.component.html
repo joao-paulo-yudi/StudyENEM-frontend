@@ -29,7 +29,17 @@
     }
 
     <main #main id="conteudo" class="main-scroll" tabindex="-1">
+      @if (consentPending) {
+        <div class="consent-notice" role="status">
+          Atualizamos os Termos de Uso e a Política de Privacidade.
+          <a routerLink="/conta">Revisar e aceitar</a>
+        </div>
+      }
       <router-outlet />
     </main>
   </div>
 </div>
+
+@if (!inExam) {
+  <app-cookie-banner />
+}
