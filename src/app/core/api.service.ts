@@ -22,6 +22,18 @@ export interface GoogleLoginDto { credential: string; consent?: ConsentDto; }
 export type SocialProvider = 'google' | 'microsoft';
 export interface AuthConfigDto { providers: SocialProvider[]; googleClientId: string | null; }
 
+// ── Conta e privacidade ─────────────────────────────────────────────────────
+export interface AccountDto {
+  name: string; email: string; createdAt: string;
+  hasPassword: boolean; hasGoogle: boolean;
+  termsVersion: string | null; termsAcceptedAt: string | null; currentTermsVersion: string;
+  consentRequired: boolean;
+  ageGroup: AgeGroup | null; guardianConsent: boolean;
+  attemptCount: number; isDemo: boolean;
+}
+/** Exclusão da conta: o usuário digita EXCLUIR e, se tiver senha, a confirma. */
+export interface DeleteAccountDto { confirmation: string; password: string | null; }
+
 // ── Banco de questões ───────────────────────────────────────────────────────
 export interface TopicDto { id: number; name: string; questionCount: number; }
 export interface SubjectDto { id: number; name: string; topics: TopicDto[]; }
@@ -146,6 +158,12 @@ export class ApiService {
   login(dto: LoginDto) { return this.http.post<AuthResponseDto>(`${this.base}/auth/login`, dto); }
   register(dto: RegisterDto) { return this.http.post<AuthResponseDto>(`${this.base}/auth/register`, dto); }
   googleLogin(dto: GoogleLoginDto) { return this.http.post<AuthResponseDto>(`${this.base}/auth/google`, dto); }
+
+  getAccount() { return this.http.get<AccountDto>(`${this.base}/account`); }
+  acceptTerms(dto: ConsentDto) { return this.http.post<AuthUserDto>(`${this.base}/account/consent`, dto); }
+  /** Cópia dos dados do usuário em JSON (portabilidade, LGPD art. 18, II e V). */
+  exportAccount() { return this.http.get(`${this.base}/account/export`, { responseType: 'blob' }); }
+  deleteAccount(dto: DeleteAccountDto) { return this.http.delete<void>(`${this.base}/account`, { body: dto }); }
 
   getCatalog() { return this.http.get<QuestionCatalogDto>(`${this.base}/questions/catalog`); }
   getQuestionBank() { return this.http.get<QuestionBankItemDto[]>(`${this.base}/questions`); }
