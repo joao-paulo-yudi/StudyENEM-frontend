@@ -15,7 +15,7 @@ declare global {
  * O botão devolve um ID token (credential), que o backend valida em POST /api/auth/google.
  */
 @Injectable({ providedIn: 'root' })
-export class GoogleAuthService {
+export class GoogleIdentityService {
   private loading?: Promise<void>;
 
   /** Injeta o script do Google uma única vez. */

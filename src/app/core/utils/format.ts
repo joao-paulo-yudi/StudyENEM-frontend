@@ -1,4 +1,4 @@
-import { areaShort } from './areas.config';
+import { areaShort } from './areas';
 
 /** Tempo de referência por questão no cronômetro (igual ao backend): 3 minutos. */
 export const SECONDS_PER_QUESTION = 180;
@@ -37,10 +37,22 @@ export function formatDate(iso: string, style: 'short' | 'long' = 'short'): stri
 export function attemptLabel(a: { mode: string; areaCode: string | null; topic: string | null; total?: number }): string {
   if (a.topic) return `Treino · ${a.topic}`;
   if (a.mode === 'foco') return `Foco · ${areaShort(a.areaCode)}`;
-  return a.total === 180 ? 'Prova completa' : 'Simulado Geral';
+  return a.total === 180 ? 'Prova completa' : 'Simulado geral';
 }
 
-/** Verde ≥ 60%, âmbar ≥ 40%, vermelho abaixo. */
+/** Verde ≥ 60%, âmbar ≥ 40%, vermelho abaixo (as mesmas cores de --success, --warn e --danger). */
 export function scoreColor(percentage: number): string {
-  return percentage >= 60 ? '#047857' : percentage >= 40 ? '#8A6214' : '#B42318';
+  return percentage >= 60 ? '#0F7A4F' : percentage >= 40 ? '#8A5A00' : '#B42318';
+}
+
+/** Tom (fundo claro) que acompanha `scoreColor`. */
+export function scoreSoft(percentage: number): string {
+  return percentage >= 60 ? '#E3F3EA' : percentage >= 40 ? '#FBF0D9' : '#FBE6E3';
+}
+
+/** 45min · 1h20 */
+export function formatMinutes(minutes: number): string {
+  if (minutes < 60) return `${minutes}min`;
+  const rest = minutes % 60;
+  return rest === 0 ? `${minutes / 60}h` : `${Math.floor(minutes / 60)}h${rest.toString().padStart(2, '0')}`;
 }

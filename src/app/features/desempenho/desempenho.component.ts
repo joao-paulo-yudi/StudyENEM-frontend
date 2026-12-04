@@ -1,21 +1,21 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { ApiService, AttemptSummaryDto, PerformanceSummaryDto, TopicPerformanceDto } from '../../core/api.service';
-import { areaColor, areaShort } from '../../core/areas.config';
-import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/format';
-import { EvolutionMetric, buildAreaEvolutionChart, buildAreaRadarChart, buildEvolutionChart } from '../../core/charts';
+import { Router, RouterLink } from '@angular/router';
+import { PerformanceApi } from '../../core/api/performance.api';
+import { EvolutionMetric, buildAreaEvolutionChart, buildAreaRadarChart, buildEvolutionChart } from '../../core/charts/charts';
+import { AttemptSummaryDto, PerformanceSummaryDto, TopicPerformanceDto } from '../../core/models';
+import { areaColor, areaShort } from '../../core/utils/areas';
+import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
 import { ChartComponent } from '../../shared/chart/chart.component';
 
 @Component({
   selector: 'app-desempenho',
   standalone: true,
-  imports: [CommonModule, ChartComponent],
+  imports: [RouterLink, ChartComponent],
   templateUrl: './desempenho.component.html',
   styleUrl: './desempenho.component.css',
 })
 export class DesempenhoComponent implements OnInit {
-  private api = inject(ApiService);
+  private performance = inject(PerformanceApi);
   private router = inject(Router);
 
   data = signal<PerformanceSummaryDto | null>(null);
@@ -40,7 +40,7 @@ export class DesempenhoComponent implements OnInit {
   });
 
   ngOnInit() {
-    this.api.getPerformance().subscribe({
+    this.performance.summary().subscribe({
       next: d => this.data.set(d),
       error: () => this.loadError.set(true),
     });

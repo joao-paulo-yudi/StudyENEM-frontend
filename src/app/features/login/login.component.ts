@@ -1,27 +1,30 @@
 import { Component, ElementRef, NgZone, OnInit, ViewChild, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ApiService, AuthResponseDto, SocialProvider } from '../../core/api.service';
-import { GoogleAuthService } from '../../core/google-auth.service';
-import { StudentService } from '../../core/student.service';
 import { environment } from '../../../environments/environment';
-import { CookieConsentService } from '../../core/legal';
+import { AuthApi } from '../../core/api/auth.api';
+import { GoogleIdentityService } from '../../core/auth/google-identity.service';
+import { SessionService } from '../../core/auth/session.service';
+import { apiErrorCode, apiErrorMessage } from '../../core/http/api-error';
+import { CookieConsentService } from '../../core/legal/legal';
+import { AuthResponseDto, SocialProvider } from '../../core/models';
 import { ConsentFieldsComponent, consentError, emptyConsent, toConsentDto } from '../../shared/consent/consent-fields.component';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { LogoComponent } from '../../shared/ui/logo/logo.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, ConsentFieldsComponent],
+  imports: [FormsModule, RouterLink, ConsentFieldsComponent, LogoComponent, IconComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css',
 })
 export class LoginComponent implements OnInit {
-  private api = inject(ApiService);
-  private student = inject(StudentService);
+  private auth = inject(AuthApi);
+  private session = inject(SessionService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
-  private google = inject(GoogleAuthService);
+  private google = inject(GoogleIdentityService);
   private zone = inject(NgZone);
   readonly cookies = inject(CookieConsentService);
 
@@ -58,7 +61,7 @@ export class LoginComponent implements OnInit {
       this.email = '';
       this.password = '';
     }
-    this.api.getAuthConfig().subscribe({
+    this.auth.config().subscribe({
       next: config => {
         this.googleClientId = config.googleClientId;
         this.providers.set(config.providers.filter(p => p !== 'google' || !!config.googleClientId));
@@ -81,18 +84,18 @@ export class LoginComponent implements OnInit {
     if (this.mode() === 'login') {
       if (!this.email.trim() || !this.password) { this.error.set('Informe e-mail e senha.'); return; }
       this.loading.set(true);
-      this.api.login({ identifier: this.email.trim(), password: this.password }).subscribe({
+      this.auth.login({ identifier: this.email.trim(), password: this.password }).subscribe({
         next: u => this.onAuth(u),
-        error: err => { this.loading.set(false); this.error.set(err?.error?.message ?? 'Não foi possível entrar. Tente novamente.'); },
+        error: err => { this.loading.set(false); this.error.set(apiErrorMessage(err, 'Não foi possível entrar. Tente novamente.')); },
       });
     } else {
       if (!this.name.trim() || !this.email.trim() || !this.password) { this.error.set('Preencha nome, e-mail e senha.'); return; }
       const consentProblem = consentError(this.consent);
       if (consentProblem) { this.error.set(consentProblem); return; }
       this.loading.set(true);
-      this.api.register({ name: this.name.trim(), email: this.email.trim(), password: this.password, consent: toConsentDto(this.consent) }).subscribe({
+      this.auth.register({ name: this.name.trim(), email: this.email.trim(), password: this.password, consent: toConsentDto(this.consent) }).subscribe({
         next: u => this.onAuth(u),
-        error: err => { this.loading.set(false); this.error.set(err?.error?.message ?? 'Não foi possível criar a conta.'); },
+        error: err => { this.loading.set(false); this.error.set(apiErrorMessage(err, 'Não foi possível criar a conta.')); },
       });
     }
   }
@@ -114,17 +117,17 @@ export class LoginComponent implements OnInit {
     if (this.loading()) return;
     this.error.set('');
     this.loading.set(true);
-    this.api.googleLogin({ credential }).subscribe({
+    this.auth.google({ credential }).subscribe({
       next: u => this.onAuth(u),
       error: err => {
         this.loading.set(false);
         // Conta nova: o servidor pede o aceite antes de criar o cadastro.
-        if (err?.status === 409 && err?.error?.code === 'consent_required') {
+        if (apiErrorCode(err) === 'consent_required') {
           this.googleConsent = emptyConsent();
           this.googlePending.set(credential);
           return;
         }
-        this.error.set(err?.error?.message ?? 'Não foi possível entrar com o Google.');
+        this.error.set(apiErrorMessage(err, 'Não foi possível entrar com o Google.'));
       },
     });
   }
@@ -136,9 +139,9 @@ export class LoginComponent implements OnInit {
     if (problem) { this.error.set(problem); return; }
     this.error.set('');
     this.loading.set(true);
-    this.api.googleLogin({ credential, consent: toConsentDto(this.googleConsent) }).subscribe({
+    this.auth.google({ credential, consent: toConsentDto(this.googleConsent) }).subscribe({
       next: u => this.onAuth(u),
-      error: err => { this.loading.set(false); this.error.set(err?.error?.message ?? 'Não foi possível criar a conta com o Google.'); },
+      error: err => { this.loading.set(false); this.error.set(apiErrorMessage(err, 'Não foi possível criar a conta com o Google.')); },
     });
   }
 
@@ -148,7 +151,7 @@ export class LoginComponent implements OnInit {
   }
 
   private onAuth(response: AuthResponseDto) {
-    this.student.setSession(response);
+    this.session.setSession(response);
     this.loading.set(false);
     this.router.navigate(['/home']);
   }

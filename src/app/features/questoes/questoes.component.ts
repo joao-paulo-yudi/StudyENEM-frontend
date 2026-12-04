@@ -1,20 +1,21 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
-import { ApiService, AreaCode, QuestionBankItemDto, QuestionCatalogDto } from '../../core/api.service';
-import { AREA_LIST, areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
+import { QuestionsApi } from '../../core/api/questions.api';
+import { AreaCode, QuestionBankItemDto, QuestionCatalogDto } from '../../core/models';
+import { AREA_LIST, areaColor, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-questoes',
   standalone: true,
-  imports: [CommonModule, FormsModule, MarkdownPipe],
+  imports: [FormsModule, MarkdownPipe, IconComponent],
   templateUrl: './questoes.component.html',
   styleUrl: './questoes.component.css',
 })
 export class QuestoesComponent implements OnInit {
-  private api = inject(ApiService);
+  private questionsApi = inject(QuestionsApi);
 
   questions = signal<QuestionBankItemDto[]>([]);
   catalog = signal<QuestionCatalogDto | null>(null);
@@ -54,7 +55,7 @@ export class QuestoesComponent implements OnInit {
   });
 
   ngOnInit() {
-    forkJoin({ catalog: this.api.getCatalog(), questions: this.api.getQuestionBank() }).subscribe({
+    forkJoin({ catalog: this.questionsApi.catalog(), questions: this.questionsApi.bank() }).subscribe({
       next: ({ catalog, questions }) => {
         this.catalog.set(catalog);
         this.questions.set(questions);
@@ -96,7 +97,9 @@ export class QuestoesComponent implements OnInit {
   readonly areaInk = areaInk;
   readonly areaShort = areaShort;
 
+  /** Filtros ativos além da busca, para o botão "Limpar". */
+  hasFilters = computed(() => !!(this.search() || this.areaCode() || this.subjectId() || this.topicId() || this.year()));
+
   /** Dificuldade TRI na escala do ENEM: até 600 fácil, até 750 média, acima difícil. */
-  diffBg(b: number) { return b < 600 ? '#DCF5EB' : b < 750 ? '#FEF3E2' : '#FEE2E2'; }
-  diffColor(b: number) { return b < 600 ? '#047857' : b < 750 ? '#8A6214' : '#B42318'; }
+  diffClass(b: number) { return b < 600 ? 'diff-easy' : b < 750 ? 'diff-mid' : 'diff-hard'; }
 }

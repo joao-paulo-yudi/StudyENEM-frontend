@@ -1,67 +1,48 @@
-import { Component, ElementRef, HostListener, ViewChild, effect, inject } from '@angular/core';
-import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
-import { SidebarComponent } from './shared/sidebar/sidebar.component';
-import { LayoutService } from './core/layout.service';
-import { StudentService } from './core/student.service';
+import { SessionService } from './core/auth/session.service';
+import { LayoutService } from './core/layout/layout.service';
+import { AppFooterComponent } from './shared/layout/app-footer/app-footer.component';
+import { AppHeaderComponent } from './shared/layout/app-header/app-header.component';
 import { CookieBannerComponent } from './shared/cookie-banner/cookie-banner.component';
-import { RouterLink } from '@angular/router';
-
-const SECTION_TITLES: Record<string, string> = {
-  home:       'Início',
-  simulado:   'Simulados',
-  desempenho: 'Desempenho',
-  plano:      'Plano de Estudos',
-  questoes:   'Banco de Questões',
-  resultado:  'Resultado',
-  conta:      'Conta e privacidade',
-  legal:      'Documentos legais',
-};
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, CommonModule, SidebarComponent, CookieBannerComponent],
+  imports: [RouterOutlet, RouterLink, AppHeaderComponent, AppFooterComponent, CookieBannerComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
   private router = inject(Router);
-  readonly layout = inject(LayoutService);
-  readonly student = inject(StudentService);
-  activeRoute = '';
-  fullscreen = false;
+  private layout = inject(LayoutService);
+  readonly session = inject(SessionService);
+
+  /** Telas sem cabeçalho: login, prova em andamento e documentos legais abertos sem login. */
+  fullscreen = true;
   /** Durante a prova o aviso de cookies não aparece, para não distrair. */
   inExam = false;
+  private section = '';
 
   @ViewChild('main') private main?: ElementRef<HTMLElement>;
 
-  @ViewChild('menuBtn') private menuBtn?: ElementRef<HTMLButtonElement>;
-  private drawerWasOpen = false;
-
   constructor() {
-    // Ao fechar a gaveta, devolve o foco ao botão que a abriu.
-    effect(() => {
-      const open = this.layout.drawerOpen();
-      if (!open && this.drawerWasOpen) setTimeout(() => this.menuBtn?.nativeElement.focus());
-      this.drawerWasOpen = open;
-    });
-
     this.router.events.pipe(
-      filter(e => e instanceof NavigationEnd)
-    ).subscribe((e: any) => {
-      const url: string = e.urlAfterRedirects;
-      this.inExam = url.includes('/simulado/run');
-      // Sem login, os documentos legais abrem em tela cheia (sem a barra lateral).
-      this.fullscreen = this.inExam || url.startsWith('/login') || (url.startsWith('/legal') && !this.student.isLoggedIn);
-      this.activeRoute = url.replace(/^\//, '').split('/')[0] || 'home';
-      this.layout.closeDrawer();
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      takeUntilDestroyed(),
+    ).subscribe(e => {
+      const url = e.urlAfterRedirects;
+      this.inExam = url.startsWith('/simulado/run');
+      this.fullscreen = this.inExam || url.startsWith('/login') || (url.startsWith('/legal') && !this.session.isLoggedIn);
+      this.section = url.replace(/^\//, '').split(/[/?#]/)[0];
+      this.layout.closeMenu();
     });
   }
 
   /** Aviso discreto quando há uma versão nova dos termos a aceitar (não bloqueia o uso). */
-  get consentPending() {
-    return !this.fullscreen && this.activeRoute !== 'conta' && !!this.student.user?.consentRequired;
+  get consentPending(): boolean {
+    return !this.fullscreen && this.section !== 'conta' && !!this.session.user?.consentRequired;
   }
 
   /** "Pular para o conteúdo": leva o foco ao início da área principal. */
@@ -69,9 +50,4 @@ export class AppComponent {
     event.preventDefault();
     this.main?.nativeElement.focus();
   }
-
-  get sectionTitle() { return SECTION_TITLES[this.activeRoute] ?? 'StudyENEM'; }
-
-  @HostListener('document:keydown.escape')
-  onEscape() { this.layout.closeDrawer(); }
 }

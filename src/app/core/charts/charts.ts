@@ -1,12 +1,14 @@
 import { ChartData, ChartOptions } from 'chart.js';
-import { AreaPerformanceDto, AttemptSummaryDto } from './api.service';
-import { AREA_LIST } from './areas.config';
-import { attemptLabel } from './format';
+import { AreaPerformanceDto, AttemptSummaryDto } from '../models';
+import { AREA_LIST } from '../utils/areas';
+import { attemptLabel } from '../utils/format';
 
-const ORANGE = '#F26B3A';
-const NAVY = '#0F1B3D';
-const GRID = '#F0F2F7';
-const MUTED = '#636C7E';
+// Mesmas cores dos tokens de styles.css: tinta (--ink), grade (--line) e texto secundário (--muted).
+const INK = '#16181D';
+const INK_FILL = 'rgba(22, 24, 29, 0.06)';
+const GRID = '#ECECE7';
+const MUTED = '#5E636D';
+const FONT = { family: 'Inter, system-ui, sans-serif', size: 11 } as const;
 
 export type EvolutionMetric = 'percentage' | 'tri';
 
@@ -19,11 +21,14 @@ function fmtLong(s: string): string {
 
 /** Tooltip base com a identidade visual do app. */
 const tooltipStyle = {
-  backgroundColor: NAVY,
+  backgroundColor: INK,
   titleColor: '#fff',
-  bodyColor: '#E5E7EB',
-  padding: 12,
-  cornerRadius: 8,
+  bodyColor: '#D9DAD5',
+  titleFont: { ...FONT, size: 12, weight: 600 },
+  bodyFont: { ...FONT, size: 12 },
+  padding: 10,
+  cornerRadius: 6,
+  caretSize: 5,
 } as const;
 
 /**
@@ -39,15 +44,15 @@ export function buildEvolutionChart(attempts: AttemptSummaryDto[]): {
     datasets: [{
       label: 'Aproveitamento',
       data: attempts.map(a => Math.round(a.percentage)),
-      borderColor: ORANGE,
-      backgroundColor: 'rgba(242,107,58,0.12)',
+      borderColor: INK,
+      backgroundColor: INK_FILL,
       fill: true,
-      tension: 0.35,
+      tension: 0.25,
       borderWidth: 2,
       pointRadius: 3,
       pointHoverRadius: 6,
       pointBackgroundColor: '#fff',
-      pointBorderColor: ORANGE,
+      pointBorderColor: INK,
       pointBorderWidth: 2,
     }],
   };
@@ -75,12 +80,12 @@ export function buildEvolutionChart(attempts: AttemptSummaryDto[]): {
     scales: {
       y: {
         min: 0, max: 100,
-        ticks: { stepSize: 25, color: MUTED, font: { size: 11 }, callback: (v) => `${v}%` },
+        ticks: { stepSize: 25, color: MUTED, font: FONT, callback: (v) => `${v}%` },
         grid: { color: GRID },
         border: { display: false },
       },
       x: {
-        ticks: { color: MUTED, font: { size: 11 } },
+        ticks: { color: MUTED, font: FONT },
         grid: { display: false },
         border: { display: false },
       },
@@ -123,7 +128,7 @@ export function buildAreaEvolutionChart(attempts: AttemptSummaryDto[], metric: E
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
     plugins: {
-      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: MUTED, font: { size: 11 } } },
+      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: MUTED, font: FONT } },
       tooltip: {
         ...tooltipStyle,
         callbacks: {
@@ -134,9 +139,9 @@ export function buildAreaEvolutionChart(attempts: AttemptSummaryDto[], metric: E
     },
     scales: {
       y: metric === 'tri'
-        ? { suggestedMin: 350, suggestedMax: 800, ticks: { color: MUTED, font: { size: 11 } }, grid: { color: GRID }, border: { display: false } }
-        : { min: 0, max: 100, ticks: { stepSize: 25, color: MUTED, font: { size: 11 }, callback: (v) => `${v}%` }, grid: { color: GRID }, border: { display: false } },
-      x: { ticks: { color: MUTED, font: { size: 11 } }, grid: { display: false }, border: { display: false } },
+        ? { suggestedMin: 350, suggestedMax: 800, ticks: { color: MUTED, font: FONT }, grid: { color: GRID }, border: { display: false } }
+        : { min: 0, max: 100, ticks: { stepSize: 25, color: MUTED, font: FONT, callback: (v) => `${v}%` }, grid: { color: GRID }, border: { display: false } },
+      x: { ticks: { color: MUTED, font: FONT }, grid: { display: false }, border: { display: false } },
     },
   };
 
@@ -158,13 +163,13 @@ export function buildAreaRadarChart(byArea: AreaPerformanceDto[]): {
     datasets: [{
       label: 'Aproveitamento',
       data: perArea.map(a => a.pct),
-      borderColor: ORANGE,
-      backgroundColor: 'rgba(242,107,58,0.15)',
+      borderColor: INK,
+      backgroundColor: INK_FILL,
       borderWidth: 2,
       pointRadius: 3,
       pointHoverRadius: 6,
       pointBackgroundColor: '#fff',
-      pointBorderColor: ORANGE,
+      pointBorderColor: INK,
       pointBorderWidth: 2,
     }],
   };
@@ -183,10 +188,10 @@ export function buildAreaRadarChart(byArea: AreaPerformanceDto[]): {
     scales: {
       r: {
         min: 0, max: 100,
-        ticks: { stepSize: 25, color: MUTED, font: { size: 9 }, backdropColor: 'transparent', showLabelBackdrop: false },
+        ticks: { stepSize: 25, color: MUTED, font: { ...FONT, size: 9 }, backdropColor: 'transparent', showLabelBackdrop: false },
         grid: { color: GRID },
-        angleLines: { color: '#E5E7EB' },
-        pointLabels: { color: MUTED, font: { size: 11 } },
+        angleLines: { color: GRID },
+        pointLabels: { color: MUTED, font: FONT },
       },
     },
   };
