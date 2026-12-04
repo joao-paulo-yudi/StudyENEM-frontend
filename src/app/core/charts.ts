@@ -6,7 +6,7 @@ import { attemptLabel } from './format';
 const ORANGE = '#F26B3A';
 const NAVY = '#0F1B3D';
 const GRID = '#F0F2F7';
-const MUTED = '#7B8597';
+const MUTED = '#636C7E';
 
 export type EvolutionMetric = 'percentage' | 'tri';
 

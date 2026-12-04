@@ -70,8 +70,8 @@
     <div class="count-grid">
       @for (n of countOptions(); track n) {
         <button (click)="count.set(n)" class="select-card count-card" [class.select-card-active]="count() === n">
-          <div class="count-num" [style.color]="count() === n ? '#F26B3A' : '#0F1B3D'">{{ n }}</div>
-          <div class="count-min" [style.color]="count() === n ? '#F26B3A' : '#7B8597'">{{ countHint(n) }}</div>
+          <div class="count-num" [style.color]="count() === n ? '#C2410C' : '#0F1B3D'">{{ n }}</div>
+          <div class="count-min" [style.color]="count() === n ? '#C2410C' : '#636C7E'">{{ countHint(n) }}</div>
         </button>
       }
     </div>

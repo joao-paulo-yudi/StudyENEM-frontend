@@ -42,5 +42,5 @@ export function attemptLabel(a: { mode: string; areaCode: string | null; topic: 
 
 /** Verde ≥ 60%, âmbar ≥ 40%, vermelho abaixo. */
 export function scoreColor(percentage: number): string {
-  return percentage >= 60 ? '#059669' : percentage >= 40 ? '#B8841C' : '#C73A1E';
+  return percentage >= 60 ? '#047857' : percentage >= 40 ? '#8A6214' : '#B42318';
 }

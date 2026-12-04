@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { ExamStateService } from '../../core/exam-state.service';
-import { areaColor, areaShort, areaSoft } from '../../core/areas.config';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
 import { formatClock, formatDuration } from '../../core/format';
 import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
 
@@ -152,6 +152,7 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
 
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
   readonly areaShort = areaShort;
   readonly duration = formatDuration;
 }

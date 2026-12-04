@@ -72,7 +72,7 @@
               <div class="q-tags">
                 <span class="q-id">ENEM {{ q.year }} · Q{{ q.number }}</span>
                 <span class="q-sep"></span>
-                <span class="q-tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaColor(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
+                <span class="q-tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaInk(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
                 @if (q.subject !== areaShort(q.areaCode)) {
                   <span class="q-tag q-tag-muted">{{ q.subject }}</span>
                 }

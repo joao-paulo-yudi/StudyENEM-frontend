@@ -43,7 +43,7 @@
         <div class="card q-card">
           <div class="q-meta">
             <span class="q-num">Questão {{ current() + 1 }}</span>
-            <span class="q-tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaColor(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
+            <span class="q-tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaInk(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
             @if (q.subject !== areaShort(q.areaCode)) {
               <span class="q-tag q-tag-muted">{{ q.subject }}</span>
             }
