@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { ApiService, AreaCode, QuestionBankItemDto, QuestionCatalogDto } from '../../core/api.service';
-import { AREA_LIST, areaColor, areaShort, areaSoft } from '../../core/areas.config';
+import { AREA_LIST, areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
 import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
 
 @Component({
@@ -93,9 +93,10 @@ export class QuestoesComponent implements OnInit {
 
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
   readonly areaShort = areaShort;
 
   /** Dificuldade TRI na escala do ENEM: até 600 fácil, até 750 média, acima difícil. */
   diffBg(b: number) { return b < 600 ? '#DCF5EB' : b < 750 ? '#FEF3E2' : '#FEE2E2'; }
-  diffColor(b: number) { return b < 600 ? '#059669' : b < 750 ? '#B8841C' : '#C73A1E'; }
+  diffColor(b: number) { return b < 600 ? '#047857' : b < 750 ? '#8A6214' : '#B42318'; }
 }

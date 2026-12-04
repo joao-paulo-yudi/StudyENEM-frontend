@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService, Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/api.service';
-import { areaColor, areaShort, areaSoft } from '../../core/areas.config';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
 import { formatNumber, scoreColor } from '../../core/format';
 
 interface ResourceGroup { kind: ResourceKind; label: string; resources: StudyResourceDto[]; }
@@ -101,6 +101,7 @@ export class PlanoComponent implements OnInit {
 
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
   readonly areaShort = areaShort;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }
   /** 45min · 1h20 */
@@ -110,6 +111,6 @@ export class PlanoComponent implements OnInit {
     return rest === 0 ? `${minutes / 60}h` : `${Math.floor(minutes / 60)}h${rest.toString().padStart(2, '0')}`;
   }
   priorityBg(p: string) { return p === 'alta' ? '#FEE2E2' : p === 'média' ? '#FEF3E2' : '#DCF5EB'; }
-  priorityColor(p: string) { return p === 'alta' ? '#C73A1E' : p === 'média' ? '#B8841C' : '#059669'; }
+  priorityColor(p: string) { return p === 'alta' ? '#B42318' : p === 'média' ? '#8A6214' : '#047857'; }
   masteryColor(m: number) { return scoreColor(m); }
 }

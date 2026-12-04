@@ -1,3 +1,5 @@
+<a href="#conteudo" class="skip-link" (click)="skipToContent($event)">Pular para o conteúdo</a>
+
 <div class="app-shell">
   @if (!fullscreen) {
     <app-sidebar [activeRoute]="activeRoute" />
@@ -12,7 +14,7 @@
                 aria-label="Abrir menu de navegação" aria-controls="app-sidebar"
                 [attr.aria-expanded]="layout.drawerOpen()">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="2" stroke-linecap="round">
+               stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <path d="M4 7h16M4 12h16M4 17h16"/>
           </svg>
         </button>
@@ -26,8 +28,18 @@
       </header>
     }
 
-    <div class="main-scroll">
+    <main #main id="conteudo" class="main-scroll" tabindex="-1">
+      @if (consentPending) {
+        <div class="consent-notice" role="status">
+          Atualizamos os Termos de Uso e a Política de Privacidade.
+          <a routerLink="/conta">Revisar e aceitar</a>
+        </div>
+      }
       <router-outlet />
-    </div>
+    </main>
   </div>
 </div>
+
+@if (!inExam) {
+  <app-cookie-banner />
+}

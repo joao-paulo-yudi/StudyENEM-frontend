@@ -98,7 +98,7 @@
         <div class="table-scroll">
           <table class="data-table">
             <thead>
-              <tr><th>Área</th><th>Acertos</th><th>Aproveitamento</th><th>Nota TRI</th><th>Tempo médio</th></tr>
+              <tr><th scope="col">Área</th><th scope="col">Acertos</th><th scope="col">Aproveitamento</th><th scope="col">Nota TRI</th><th scope="col">Tempo médio</th></tr>
             </thead>
             <tbody>
               @for (a of d.byArea; track a.areaCode) {
@@ -146,7 +146,7 @@
         <div class="table-scroll">
           <table class="data-table">
             <thead>
-              <tr><th>Conteúdo</th><th>Área</th><th>Acertos</th><th>Índice de dificuldade</th><th>Tempo médio</th></tr>
+              <tr><th scope="col">Conteúdo</th><th scope="col">Área</th><th scope="col">Acertos</th><th scope="col">Índice de dificuldade</th><th scope="col">Tempo médio</th></tr>
             </thead>
             <tbody>
               @for (t of topics(); track t.topicId) {
@@ -189,12 +189,14 @@
       <div class="table-scroll">
         <table class="data-table">
           <thead>
-            <tr><th>Data</th><th>Modo</th><th>Questões</th><th>Acertos</th><th>Aproveitamento</th><th>Nota TRI</th><th>Tempo</th></tr>
+            <tr><th scope="col">Data</th><th scope="col">Modo</th><th scope="col">Questões</th><th scope="col">Acertos</th><th scope="col">Aproveitamento</th><th scope="col">Nota TRI</th><th scope="col">Tempo</th></tr>
           </thead>
           <tbody>
             @for (h of d.history; track h.attemptId) {
+              <!-- A linha inteira abre o resultado com o mouse; pelo teclado, o botão da data faz o mesmo. -->
               <tr class="row-link" (click)="openResult(h)">
-                <td>{{ fmtDate(h.date) }}</td>
+                <td><button type="button" class="row-open" (click)="openResult(h); $event.stopPropagation()"
+                            [attr.aria-label]="'Ver resultado do simulado de ' + fmtDate(h.date)">{{ fmtDate(h.date) }}</button></td>
                 <td><span class="mode-pill">{{ attemptLabel(h) }}</span></td>
                 <td>{{ h.total }}</td>
                 <td class="td-correct">{{ h.correct }}</td>

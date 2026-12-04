@@ -11,7 +11,7 @@
       <button (click)="setMode('geral')" class="select-card" [class.select-card-active]="mode() === 'geral'">
         <div class="mode-card-inner">
           <div class="mode-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F26B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F26B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
             </svg>
           </div>
@@ -24,7 +24,7 @@
       <button (click)="setMode('foco')" class="select-card" [class.select-card-active]="mode() === 'foco'">
         <div class="mode-card-inner">
           <div class="mode-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F26B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F26B3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
             </svg>
           </div>
@@ -70,8 +70,8 @@
     <div class="count-grid">
       @for (n of countOptions(); track n) {
         <button (click)="count.set(n)" class="select-card count-card" [class.select-card-active]="count() === n">
-          <div class="count-num" [style.color]="count() === n ? '#F26B3A' : '#0F1B3D'">{{ n }}</div>
-          <div class="count-min" [style.color]="count() === n ? '#F26B3A' : '#7B8597'">{{ countHint(n) }}</div>
+          <div class="count-num" [style.color]="count() === n ? '#C2410C' : '#0F1B3D'">{{ n }}</div>
+          <div class="count-min" [style.color]="count() === n ? '#C2410C' : '#636C7E'">{{ countHint(n) }}</div>
         </button>
       }
     </div>
@@ -137,7 +137,7 @@
       @if (loading()) { Carregando... }
       @else {
         Começar simulado
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12H19M13 6l6 6-6 6"/></svg>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12H19M13 6l6 6-6 6"/></svg>
       }
     </button>
   </div>

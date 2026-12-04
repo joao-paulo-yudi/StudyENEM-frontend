@@ -16,7 +16,7 @@
   border: 2px solid var(--border); background: #fff;
   text-align: left; cursor: pointer; transition: all .15s; border-radius: 12px;
 }
-.select-card-active { border-color: var(--orange); background: #FFF5F0; }
+.select-card-active { border-color: var(--orange-ink); background: #FFF5F0; }
 
 .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .select-card { padding: 18px 20px; }

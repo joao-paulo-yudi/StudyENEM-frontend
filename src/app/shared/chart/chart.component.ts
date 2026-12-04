@@ -22,6 +22,24 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() type: ChartType = 'line';
   @Input({ required: true }) data!: ChartData;
   @Input() options: ChartOptions = {};
+  /**
+   * Descrição para leitores de tela. Sem ela, o componente resume os dados do gráfico
+   * em texto (série: rótulo = valor), já que o canvas em si não é lido.
+   */
+  @Input() label?: string;
+
+  get ariaLabel(): string {
+    if (this.label) return this.label;
+    const labels = (this.data?.labels ?? []) as unknown[];
+    const series = (this.data?.datasets ?? []).map(ds => {
+      const values = (ds.data as unknown[]).slice(0, 20).map((v, i) => {
+        const value = typeof v === 'number' ? Math.round(v * 10) / 10 : (v as any)?.y ?? v;
+        return labels[i] != null ? `${labels[i]}: ${value}` : `${value}`;
+      });
+      return `${ds.label ?? 'Série'} — ${values.join('; ')}`;
+    });
+    return series.length ? `Gráfico. ${series.join('. ')}.` : 'Gráfico sem dados.';
+  }
 
   @ViewChild('canvas', { static: true }) private canvasRef!: ElementRef<HTMLCanvasElement>;
 
