@@ -1,27 +1,19 @@
-<div class="legal-page" [class.legal-standalone]="!student.isLoggedIn">
-  @if (!student.isLoggedIn) {
+<div class="legal-page" [class.legal-standalone]="!session.isLoggedIn">
+  @if (!session.isLoggedIn) {
     <header class="legal-top">
-      <a routerLink="/login" class="legal-brand">
-        <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="36" height="36" rx="10" fill="#0F1B3D"/>
-          <path d="M11 26 L11 14 L17 14 L17 26 Z" fill="#F26B3A"/>
-          <path d="M20 26 L20 18 L26 18 L26 26 Z" fill="#FFD166"/>
-          <path d="M29 26 L29 10 L31 10 L31 26 Z" fill="#8DD5C0"/>
-        </svg>
-        StudyENEM
-      </a>
-      <a routerLink="/login" class="legal-back">← Voltar para o login</a>
+      <a routerLink="/login" aria-label="estudenem, voltar para o login"><app-logo /></a>
+      <a routerLink="/login" class="link-arrow legal-back"><app-icon name="arrow-left" [size]="14" /> Voltar para o login</a>
     </header>
   }
 
-  <nav class="legal-tabs" aria-label="Documentos">
+  <nav class="tabs" aria-label="Documentos">
     @for (d of docs; track d.slug) {
-      <a [routerLink]="['/legal', d.slug]" class="legal-tab" [class.legal-tab-active]="doc() === d.slug"
+      <a [routerLink]="['/legal', d.slug]" class="tab" [attr.aria-selected]="doc() === d.slug"
          [attr.aria-current]="doc() === d.slug ? 'page' : null">{{ d.short }}</a>
     }
   </nav>
 
-  <article class="legal-doc card">
+  <article class="legal-doc">
     <h1>{{ title }}</h1>
     <p class="legal-meta">Versão {{ LEGAL.version }} · atualizada em {{ LEGAL.updatedAt }}</p>
 
@@ -222,7 +214,6 @@
             <tbody>
               <tr><td><code>studyenem_session</code></td><td>Necessário · armazenamento local</td><td>Mantém você conectado (token de acesso, nome e e-mail).</td><td>Até sair da conta; o acesso expira em 8 h</td></tr>
               <tr><td><code>studyenem:consent</code></td><td>Necessário · armazenamento local</td><td>Lembra as escolhas feitas neste aviso.</td><td>Até você mudar ou limpar o navegador</td></tr>
-              <tr><td><code>studyenem:sidebar-collapsed</code></td><td>Necessário · armazenamento local</td><td>Lembra se a barra lateral está recolhida.</td><td>Até você limpar o navegador</td></tr>
             </tbody>
           </table>
         </div>
@@ -250,7 +241,7 @@
         <h2>Como mudar suas escolhas</h2>
         <p>
           Você pode rever a qualquer momento:
-          <button type="button" class="btn-link legal-inline-btn" (click)="cookies.openPanel()">abrir as preferências de cookies</button>.
+          <button type="button" class="link legal-inline-btn" (click)="cookies.openPanel()">abrir as preferências de cookies</button>.
           Ao desligar o Login com Google, o script do Google deixa de ser carregado nas próximas visitas. Você também
           pode apagar os dados do site nas configurações do navegador (isso encerra sua sessão).
         </p>
@@ -288,7 +279,7 @@
   </article>
 
   <footer class="legal-foot">
-    <button type="button" class="btn-link" (click)="cookies.openPanel()">Preferências de cookies</button>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="cookies.openPanel()">Preferências de cookies</button>
   </footer>
 </div>
 

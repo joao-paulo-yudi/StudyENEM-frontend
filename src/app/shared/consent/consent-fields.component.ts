@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ConsentDto } from '../../core/api.service';
-import { LEGAL } from '../../core/legal';
+import { ConsentDto } from '../../core/models';
+import { LEGAL } from '../../core/legal/legal';
 
 /** Respostas do formulário de aceite. 'crianca' só existe na tela: bloqueia o cadastro. */
 export interface ConsentState {
@@ -15,7 +15,7 @@ export const emptyConsent = (): ConsentState => ({ age: null, guardian: false, t
 /** Mensagem para o usuário quando o aceite ainda não está completo; null se estiver. Espelha LegalTerms.Validate no backend. */
 export function consentError(s: ConsentState): string | null {
   if (s.age === null) return 'Informe sua faixa etária.';
-  if (s.age === 'crianca') return `O StudyENEM não pode ser usado por menores de ${LEGAL.minAge} anos.`;
+  if (s.age === 'crianca') return `O estudenem não pode ser usado por menores de ${LEGAL.minAge} anos.`;
   if (s.age === 'adolescente' && !s.guardian) return 'Para menores de 18 anos, é preciso a autorização de um responsável.';
   if (!s.terms) return 'Para continuar, aceite os Termos de Uso e a Política de Privacidade.';
   return null;
@@ -57,7 +57,7 @@ export function toConsentDto(s: ConsentState): ConsentDto {
 
       @if (state.age === 'crianca') {
         <p class="consent-note" role="status">
-          O StudyENEM é destinado a estudantes a partir de {{ LEGAL.minAge }} anos, por isso não é possível criar a conta.
+          O estudenem é destinado a estudantes a partir de {{ LEGAL.minAge }} anos, por isso não é possível criar a conta.
           Nenhum dado foi enviado.
         </p>
       }
@@ -81,14 +81,14 @@ export function toConsentDto(s: ConsentState): ConsentDto {
     </fieldset>
   `,
   styles: [`
-    .consent { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-    .consent-legend { font-size: 12.5px; font-weight: 600; color: var(--navy); margin-bottom: 6px; padding: 0; }
-    .consent-options { display: flex; flex-wrap: wrap; gap: 6px 14px; }
-    .consent-radio, .consent-check { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--sub); line-height: 1.45; cursor: pointer; }
+    .consent { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+    .consent-legend { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 8px; padding: 0; }
+    .consent-options { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+    .consent-radio, .consent-check { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; color: var(--ink-2); line-height: 1.45; cursor: pointer; }
     .consent-radio { align-items: center; }
-    .consent input { accent-color: var(--orange-ink); width: 16px; height: 16px; margin: 1px 0 0; flex-shrink: 0; padding: 0; }
-    .consent a { color: var(--orange-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-    .consent-note { font-size: 12.5px; color: #8A6214; background: #FFF4DA; padding: 9px 12px; border-radius: 9px; }
+    .consent input { accent-color: var(--ink); width: 16px; height: 16px; margin: 1px 0 0; flex-shrink: 0; padding: 0; }
+    .consent a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+    .consent-note { font-size: 13px; color: var(--warn); background: var(--warn-soft); padding: 10px 12px; border-radius: var(--radius); }
   `],
 })
 export class ConsentFieldsComponent {

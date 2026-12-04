@@ -1,0 +1,22 @@
+import { AreaCode, ForeignLanguage } from './common.models';
+
+/** Banco de questões. */
+export interface TopicDto { id: number; name: string; questionCount: number; }
+export interface SubjectDto { id: number; name: string; topics: TopicDto[]; }
+export interface AreaCatalogDto { id: number; code: AreaCode; name: string; questionCount: number; subjects: SubjectDto[]; }
+export interface QuestionCatalogDto { years: number[]; areas: AreaCatalogDto[]; }
+
+export interface AlternativeDto { letter: string; text: string; }
+
+export interface QuestionBankItemDto {
+  id: number; year: number; number: number; day: number;
+  areaCode: AreaCode; areaName: string;
+  subjectId: number; subject: string; topicId: number; topic: string;
+  foreignLanguage: ForeignLanguage | null;
+  skill: number; skillDescription: string;
+  statement: string; alternatives: AlternativeDto[];
+  correctOption: string | null;
+  /** Dificuldade do item (parâmetro b do INEP) na escala do ENEM. */
+  triDifficulty: number | null;
+  triExclusionReason: string | null;
+}

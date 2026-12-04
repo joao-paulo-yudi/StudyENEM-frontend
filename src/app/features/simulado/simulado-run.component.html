@@ -1,170 +1,150 @@
-<div class="run-shell">
+<div class="run">
   <!-- Barra superior -->
-  <div class="run-topbar">
-    <div class="run-brand">
-      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none">
-        <rect x="2" y="2" width="36" height="36" rx="10" fill="#F26B3A"/>
-        <path d="M11 26 L11 14 L17 14 L17 26 Z" fill="#fff"/>
-        <path d="M20 26 L20 18 L26 18 L26 26 Z" fill="#fff" opacity=".7"/>
-        <path d="M29 26 L29 10 L31 10 L31 26 Z" fill="#fff" opacity=".4"/>
-      </svg>
-      <span class="run-mode">{{ modeLabel() }}</span>
+  <header class="bar-top">
+    <div class="bar-start">
+      <app-logo variant="mark" />
+      <span class="mode">{{ modeLabel() }}</span>
     </div>
-    <div class="run-topright">
+    <div class="bar-end">
       @if (timed()) {
-        <div class="run-timer" [class.run-timer-warn]="nearLimit()" title="Tempo restante">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
-          </svg>
-          <span class="run-timer-text">{{ clock() }}</span>
-        </div>
+        <span class="timer num" [class.timer-warn]="nearLimit()" role="timer" aria-label="Tempo restante">
+          <app-icon name="clock" [size]="16" />
+          {{ clock() }}
+        </span>
       }
-      <div class="run-counter">
-        <span class="run-counter-cur">{{ current() + 1 }}</span> / {{ total() }}
-      </div>
-      <button (click)="showQuitModal.set(true)" class="run-quit">Sair</button>
+      <span class="counter num"><strong>{{ current() + 1 }}</strong> de {{ total() }}</span>
+      <button class="btn btn-ghost btn-sm" (click)="showQuitModal.set(true)">Sair</button>
     </div>
-  </div>
-
-  <div class="run-progress">
-    <div class="run-progress-fill" [style.width.%]="progressPct()"></div>
+  </header>
+  <div class="progress" role="progressbar" aria-label="Questões respondidas"
+       [attr.aria-valuenow]="answeredCount()" aria-valuemin="0" [attr.aria-valuemax]="total()">
+    <div class="progress-fill" [style.width.%]="progressPct()"></div>
   </div>
 
   @if (nearLimit() && !alertDismissed() && !timeUp()) {
     <div class="time-alert" role="alert">
-      <span>Faltam {{ duration(remaining()) }} para acabar o tempo. Revise as questões em branco e finalize o simulado.</span>
-      <button class="time-alert-close" (click)="alertDismissed.set(true)" aria-label="Fechar alerta">×</button>
+      <span>Faltam {{ duration(remaining()) }}. Revise as questões em branco e finalize o simulado.</span>
+      <button class="icon-btn" (click)="alertDismissed.set(true)" aria-label="Fechar aviso">
+        <app-icon name="x" [size]="16" />
+      </button>
     </div>
   }
 
-  <div class="run-body">
-    <div class="run-main">
+  <div class="body">
+    <div class="main">
       @if (currentQ(); as q) {
-        <div class="card q-card">
+        <article class="question" [attr.aria-label]="'Questão ' + (current() + 1)">
           <div class="q-meta">
             <span class="q-num">Questão {{ current() + 1 }}</span>
-            <span class="q-tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaInk(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
+            <span class="tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaInk(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
             @if (q.subject !== areaShort(q.areaCode)) {
-              <span class="q-tag q-tag-muted">{{ q.subject }}</span>
+              <span class="tag tag-plain">{{ q.subject }}</span>
             }
             @if (q.foreignLanguage) {
-              <span class="q-tag q-tag-muted">{{ q.foreignLanguage === 'ingles' ? 'Inglês' : 'Espanhol' }}</span>
+              <span class="tag tag-plain">{{ q.foreignLanguage === 'ingles' ? 'Inglês' : 'Espanhol' }}</span>
             }
-            <span class="q-origin">ENEM {{ q.year }} · Q{{ q.number }}</span>
+            <span class="q-origin">ENEM {{ q.year }} · questão {{ q.number }}</span>
           </div>
           <div class="q-statement md" [innerHTML]="q.statement | markdown"></div>
-          <div class="opt-list">
+          <div class="options" role="radiogroup" aria-label="Alternativas">
             @for (alt of q.alternatives; track alt.letter) {
-              <button class="opt-btn" [class.selected]="answers()[current()] === alt.letter" (click)="select(alt.letter)">
-                <span class="opt-letter">{{ alt.letter }}</span>
+              <button class="option" role="radio" [attr.aria-checked]="answers()[current()] === alt.letter"
+                      (click)="select(alt.letter)">
+                <span class="option-letter">{{ alt.letter }}</span>
                 <span class="opt-text md" [innerHTML]="alt.text | markdown"></span>
               </button>
             }
           </div>
-        </div>
+        </article>
       }
 
-      <div class="q-nav">
-        <button class="btn btn-secondary btn-md" [disabled]="current() === 0" (click)="prev()">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-          Anterior
+      <nav class="q-nav" aria-label="Navegação entre questões">
+        <button class="btn btn-secondary" [disabled]="current() === 0" (click)="prev()">
+          <app-icon name="arrow-left" [size]="16" [stroke]="2.2" /> Anterior
         </button>
         @if (current() < total() - 1) {
-          <button class="btn btn-primary btn-md" (click)="next()">
-            Próxima
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12H19M13 6l6 6-6 6"/></svg>
+          <button class="btn btn-primary" (click)="next()">
+            Próxima <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
           </button>
         } @else {
-          <button class="btn btn-primary btn-md" (click)="requestSubmit()" [disabled]="submitting()">
-            {{ submitting() ? 'Enviando...' : 'Finalizar simulado' }}
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
+          <button class="btn btn-primary" (click)="requestSubmit()" [disabled]="submitting()">
+            {{ submitting() ? 'Enviando…' : 'Finalizar simulado' }}
           </button>
         }
-      </div>
+      </nav>
       @if (submitError() && !timeUp()) {
-        <div class="submit-error">{{ submitError() }}</div>
+        <div class="alert alert-error" role="alert">{{ submitError() }}</div>
       }
     </div>
 
-    <!-- Lateral -->
-    <div class="run-aside">
-      <div class="card run-aside-card">
-        <div class="aside-title">Progresso</div>
-        <div class="dot-grid">
+    <!-- Mapa das questões -->
+    <aside class="side" aria-label="Mapa das questões">
+      <div class="panel side-panel">
+        <div class="side-head">
+          <h2 class="panel-title">Questões</h2>
+          <span class="side-count num">{{ answeredCount() }}/{{ total() }} respondidas</span>
+        </div>
+        <div class="grid">
           @for (q of questions(); track q.id; let i = $index) {
-            <button class="q-dot"
-              [class.answered]="answers()[i] && i !== current()"
+            <button class="cell num"
+              [class.answered]="!!answers()[i]"
               [class.current]="i === current()"
               (click)="goTo(i)"
-              [title]="'Questão ' + (i + 1)"
-              [attr.aria-label]="'Ir para a questão ' + (i + 1) + (answers()[i] ? ' (respondida)' : '')"
-              [attr.aria-current]="i === current() ? 'step' : null"></button>
+              [attr.aria-label]="'Questão ' + (i + 1) + (answers()[i] ? ', respondida' : ', em branco')"
+              [attr.aria-current]="i === current() ? 'step' : null">{{ i + 1 }}</button>
           }
         </div>
-        <div class="dot-legend">
-          <span class="legend-item"><span class="legend-dot legend-answered"></span> Respondida</span>
-          <span class="legend-item"><span class="legend-dot legend-current"></span> Atual</span>
+        <div class="legend" aria-hidden="true">
+          <span><span class="legend-box legend-answered"></span>Respondida</span>
+          <span><span class="legend-box"></span>Em branco</span>
         </div>
-      </div>
-
-      <div class="card">
-        <div class="aside-title">Resumo</div>
-        <div class="summary">
-          <div class="summary-line">
-            <span class="summary-muted">Respondidas</span>
-            <span class="summary-strong">{{ answeredCount() }} / {{ total() }}</span>
-          </div>
-          <div class="summary-track">
-            <div class="summary-fill" [style.width.%]="progressPct()"></div>
-          </div>
-          <div class="summary-line summary-line-spaced">
-            <span class="summary-muted">{{ timed() ? 'Tempo restante' : 'Tempo decorrido' }}</span>
-            <span class="summary-strong summary-mono" [class.summary-warn]="nearLimit()">{{ clock() }}</span>
-          </div>
+        <div class="side-time">
+          <span class="muted">{{ timed() ? 'Tempo restante' : 'Tempo decorrido' }}</span>
+          <span class="num" [class.warn]="nearLimit()">{{ clock() }}</span>
         </div>
-        <button class="btn btn-dark btn-md aside-finish" (click)="requestSubmit()" [disabled]="submitting()">Finalizar simulado</button>
+        <button class="btn btn-primary btn-block" (click)="requestSubmit()" [disabled]="submitting()">Finalizar simulado</button>
       </div>
-    </div>
+    </aside>
   </div>
 </div>
 
 @if (showQuitModal()) {
-  <div class="modal-overlay" (click)="showQuitModal.set(false)">
-    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="quit-title" aria-describedby="quit-text" (click)="$event.stopPropagation()">
-      <h3 class="modal-title" id="quit-title">Sair do simulado?</h3>
-      <p class="modal-text" id="quit-text">Seu progresso será perdido. Tem certeza que deseja sair?</p>
-      <div class="modal-actions">
-        <button class="btn btn-secondary btn-md modal-btn" (click)="showQuitModal.set(false)" appAutofocus>Continuar</button>
-        <button class="btn btn-primary btn-md modal-btn modal-btn-danger" (click)="quit()">Sair</button>
+  <div class="dialog-backdrop" (click)="showQuitModal.set(false)">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="quit-title" aria-describedby="quit-text" (click)="$event.stopPropagation()">
+      <h2 class="dialog-title" id="quit-title">Sair do simulado?</h2>
+      <p class="dialog-text" id="quit-text">As respostas deste simulado não serão salvas.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" (click)="showQuitModal.set(false)" appAutofocus>Continuar respondendo</button>
+        <button class="btn btn-danger" (click)="quit()">Sair sem salvar</button>
       </div>
     </div>
   </div>
 }
 
 @if (showSubmitModal()) {
-  <div class="modal-overlay" (click)="showSubmitModal.set(false)">
-    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-text" (click)="$event.stopPropagation()">
-      <h3 class="modal-title" id="submit-title">Finalizar simulado?</h3>
-      <p class="modal-text" id="submit-text">
-        Você deixou {{ blankCount() }} {{ blankCount() === 1 ? 'questão' : 'questões' }} em branco.
+  <div class="dialog-backdrop" (click)="showSubmitModal.set(false)">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-text" (click)="$event.stopPropagation()">
+      <h2 class="dialog-title" id="submit-title">Finalizar com questões em branco?</h2>
+      <p class="dialog-text" id="submit-text">
+        {{ blankCount() }} {{ blankCount() === 1 ? 'questão está' : 'questões estão' }} sem resposta.
         Como no ENEM, questões em branco contam como erro.
       </p>
-      <div class="modal-actions">
-        <button class="btn btn-secondary btn-md modal-btn" (click)="showSubmitModal.set(false)" appAutofocus>Revisar</button>
-        <button class="btn btn-primary btn-md modal-btn" (click)="submit()">Finalizar</button>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" (click)="showSubmitModal.set(false)" appAutofocus>Revisar</button>
+        <button class="btn btn-primary" (click)="submit()">Finalizar</button>
       </div>
     </div>
   </div>
 }
 
 @if (timeUp()) {
-  <div class="modal-overlay">
-    <div class="card modal" role="alertdialog" aria-modal="true" aria-labelledby="timeup-title" aria-describedby="timeup-text">
-      <h3 class="modal-title" id="timeup-title">Tempo esgotado</h3>
-      <p class="modal-text" id="timeup-text" aria-live="polite">{{ submitError() || 'Enviando suas respostas...' }}</p>
+  <div class="dialog-backdrop">
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="timeup-title" aria-describedby="timeup-text">
+      <h2 class="dialog-title" id="timeup-title">Tempo esgotado</h2>
+      <p class="dialog-text" id="timeup-text" aria-live="polite">{{ submitError() || 'Enviando suas respostas…' }}</p>
       @if (submitError()) {
-        <div class="modal-actions">
-          <button class="btn btn-primary btn-md modal-btn" (click)="submit()" appAutofocus>Tentar novamente</button>
+        <div class="dialog-actions">
+          <button class="btn btn-primary" (click)="submit()" appAutofocus>Tentar novamente</button>
         </div>
       }
     </div>

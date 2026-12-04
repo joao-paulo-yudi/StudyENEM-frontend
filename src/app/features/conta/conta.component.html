@@ -1,24 +1,25 @@
-<div class="page conta">
-  <header class="conta-head">
-    <h1 class="conta-title">Conta e privacidade</h1>
-    <p class="conta-sub">Seus dados, os termos que você aceitou e o controle sobre o que guardamos.</p>
+<div class="page page-narrow">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Conta e privacidade</h1>
+      <p class="page-sub">Seus dados, os termos que você aceitou e o controle sobre o que guardamos.</p>
+    </div>
   </header>
 
   @if (loadError()) {
-    <div class="card conta-card">
-      <p role="alert">Não foi possível carregar sua conta.
-        <button type="button" class="btn-link" (click)="load()">Tentar de novo</button></p>
+    <div class="alert alert-error" role="alert">
+      Não foi possível carregar sua conta. <button type="button" class="link" (click)="load()">Tentar de novo</button>
     </div>
   } @else if (!account()) {
-    <div class="card conta-card"><p class="muted" role="status">Carregando...</p></div>
+    <div class="loading" role="status">Carregando…</div>
   }
 
   @if (account(); as a) {
     <!-- Termos pendentes: aparece no topo só quando há uma versão nova a aceitar -->
     @if (a.consentRequired) {
-      <section class="card conta-card conta-attention" aria-labelledby="sec-termos-novos">
-        <h2 id="sec-termos-novos" class="conta-h2">Aceite pendente</h2>
-        <p class="conta-text">
+      <section class="panel attention" aria-labelledby="sec-termos-novos">
+        <h2 id="sec-termos-novos" class="panel-title">Aceite pendente</h2>
+        <p class="text">
           @if (a.termsVersion) {
             Os Termos de Uso e a Política de Privacidade foram atualizados (versão {{ a.currentTermsVersion }}).
           } @else {
@@ -26,88 +27,98 @@
           }
           Leia os documentos e confirme abaixo. Se preferir não aceitar, você pode baixar seus dados e excluir a conta.
         </p>
-        <form (ngSubmit)="acceptTerms()" class="conta-form">
+        <form (ngSubmit)="acceptTerms()" class="form">
           <app-consent-fields [state]="consent" idPrefix="conta" />
-          @if (consentMsg()) { <p class="conta-error" role="alert">{{ consentMsg() }}</p> }
-          <div><button class="btn btn-dark btn-md" type="submit" [disabled]="consentBusy()">
-            {{ consentBusy() ? 'Registrando...' : 'Confirmar aceite' }}</button></div>
+          @if (consentMsg()) { <div class="alert alert-error" role="alert">{{ consentMsg() }}</div> }
+          <div><button class="btn btn-primary" type="submit" [disabled]="consentBusy()">
+            {{ consentBusy() ? 'Registrando…' : 'Confirmar aceite' }}</button></div>
         </form>
       </section>
     }
 
-    <div class="conta-grid">
-      <section class="card conta-card" aria-labelledby="sec-dados">
-        <h2 id="sec-dados" class="conta-h2">Seus dados</h2>
-        <dl class="conta-dl">
-          <dt>Nome</dt><dd>{{ a.name }}</dd>
-          <dt>E-mail</dt><dd>{{ a.email }}</dd>
-          <dt>Acesso</dt><dd>{{ accessLabel(a) }}</dd>
-          <dt>Faixa etária</dt><dd>{{ ageLabel(a) }}</dd>
-          <dt>Conta criada em</dt><dd>{{ a.createdAt | date: 'dd/MM/yyyy' }}</dd>
-          <dt>Simulados</dt><dd>{{ a.attemptCount }} {{ a.attemptCount === 1 ? 'realizado' : 'realizados' }}</dd>
-        </dl>
-        <p class="conta-note">É só isso que guardamos, além das respostas e dos resultados dos seus simulados.</p>
-      </section>
+    <section class="panel block" aria-labelledby="sec-dados">
+      <div class="block-head">
+        <h2 id="sec-dados" class="panel-title">Seus dados</h2>
+        <p class="panel-sub">É só isso que guardamos, além das respostas e dos resultados dos seus simulados.</p>
+      </div>
+      <dl class="dl">
+        <div><dt>Nome</dt><dd>{{ a.name }}</dd></div>
+        <div><dt>E-mail</dt><dd>{{ a.email }}</dd></div>
+        <div><dt>Forma de acesso</dt><dd>{{ accessLabel(a) }}</dd></div>
+        <div><dt>Faixa etária</dt><dd>{{ ageLabel(a) }}</dd></div>
+        <div><dt>Conta criada em</dt><dd>{{ a.createdAt | date: 'dd/MM/yyyy' }}</dd></div>
+        <div><dt>Simulados</dt><dd>{{ a.attemptCount }} {{ a.attemptCount === 1 ? 'realizado' : 'realizados' }}</dd></div>
+      </dl>
+    </section>
 
-      <section class="card conta-card" aria-labelledby="sec-termos">
-        <h2 id="sec-termos" class="conta-h2">Termos e privacidade</h2>
-        <p class="conta-text">
+    <section class="panel block" aria-labelledby="sec-termos">
+      <div class="block-head">
+        <h2 id="sec-termos" class="panel-title">Termos e privacidade</h2>
+        <p class="panel-sub">
           @if (a.termsAcceptedAt && !a.consentRequired) {
             Você aceitou a versão {{ a.termsVersion }} em {{ a.termsAcceptedAt | date: 'dd/MM/yyyy' }}.
           } @else {
             Aceite pendente: veja o aviso no topo desta página.
           }
         </p>
-        <ul class="conta-links">
-          @for (d of docs; track d.slug) {
-            <li><a [routerLink]="['/legal', d.slug]">{{ d.title }}</a></li>
-          }
-        </ul>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="cookies.openPanel()">Preferências de cookies</button>
-      </section>
-    </div>
+      </div>
+      <ul class="links">
+        @for (d of docs; track d.slug) {
+          <li><a [routerLink]="['/legal', d.slug]">{{ d.title }} <app-icon name="arrow-right" [size]="14" /></a></li>
+        }
+        <li><button type="button" (click)="cookies.openPanel()">Preferências de cookies <app-icon name="arrow-right" [size]="14" /></button></li>
+      </ul>
+    </section>
 
-    <section class="card conta-card" aria-labelledby="sec-copia">
-      <h2 id="sec-copia" class="conta-h2">Baixar meus dados</h2>
-      <p class="conta-text">
-        Gera um arquivo JSON com seu cadastro, todos os simulados, as respostas marcadas e os resultados.
-        Você pode guardá-lo ou levá-lo para outro serviço.
-      </p>
-      <div class="conta-row">
-        <button type="button" class="btn btn-ghost btn-md" (click)="downloadData()" [disabled]="exportBusy()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-          {{ exportBusy() ? 'Gerando...' : 'Baixar cópia (JSON)' }}
+    <section class="panel block" aria-labelledby="sec-copia">
+      <div class="block-head">
+        <h2 id="sec-copia" class="panel-title">Baixar meus dados</h2>
+        <p class="panel-sub">
+          Um arquivo JSON com seu cadastro, todos os simulados, as respostas marcadas e os resultados.
+          Você pode guardá-lo ou levá-lo para outro serviço.
+        </p>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="btn btn-secondary" (click)="downloadData()" [disabled]="exportBusy()">
+          <app-icon name="download" [size]="16" />
+          {{ exportBusy() ? 'Gerando…' : 'Baixar cópia (JSON)' }}
         </button>
-        @if (exportMsg()) { <span class="conta-note" role="status">{{ exportMsg() }}</span> }
+        @if (exportMsg()) { <span class="muted" role="status">{{ exportMsg() }}</span> }
       </div>
     </section>
 
-    <!-- Zona de exclusão: recolhida por padrão, sem destaque, mas sem obstáculos artificiais -->
-    <details class="card conta-card conta-danger">
-      <summary class="conta-summary">Excluir minha conta</summary>
-      <div class="conta-danger-body">
+    <!-- Exclusão: recolhida por padrão, sem destaque, mas sem obstáculos artificiais -->
+    <details class="panel danger">
+      <summary class="danger-summary">
+        <span>
+          <span class="panel-title">Excluir minha conta</span>
+          <span class="panel-sub">Apaga o cadastro e todo o histórico de forma definitiva.</span>
+        </span>
+        <app-icon class="danger-chevron" name="chevron-down" [size]="16" />
+      </summary>
+      <div class="danger-body">
         @if (a.isDemo) {
-          <p class="conta-text">Esta é uma conta de demonstração compartilhada e não pode ser excluída.</p>
+          <p class="text">Esta é uma conta de demonstração compartilhada e não pode ser excluída.</p>
         } @else {
-          <p class="conta-text">
+          <p class="text">
             A exclusão apaga <strong>na hora e de forma definitiva</strong> seu cadastro, os {{ a.attemptCount }}
             simulados, as respostas e os resultados. Não dá para desfazer. Se quiser, baixe seus dados antes.
           </p>
-          <form (ngSubmit)="deleteAccount()" class="conta-form">
-            <label class="conta-field">
-              <span>Para confirmar, digite <strong>EXCLUIR</strong></span>
-              <input type="text" name="confirmation" [(ngModel)]="confirmation" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <form (ngSubmit)="deleteAccount()" class="form">
+            <label class="field">
+              <span class="field-label">Para confirmar, digite EXCLUIR</span>
+              <input class="input" type="text" name="confirmation" [(ngModel)]="confirmation" autocomplete="off" autocapitalize="characters" spellcheck="false" />
             </label>
             @if (a.hasPassword) {
-              <label class="conta-field">
-                <span>Sua senha</span>
-                <input type="password" name="password" [(ngModel)]="password" autocomplete="current-password" />
+              <label class="field">
+                <span class="field-label">Sua senha</span>
+                <input class="input" type="password" name="password" [(ngModel)]="password" autocomplete="current-password" />
               </label>
             }
-            @if (deleteError()) { <p class="conta-error" role="alert">{{ deleteError() }}</p> }
+            @if (deleteError()) { <div class="alert alert-error" role="alert">{{ deleteError() }}</div> }
             <div>
-              <button type="submit" class="btn btn-md btn-danger" [disabled]="!canDelete || deleteBusy()">
-                {{ deleteBusy() ? 'Excluindo...' : 'Excluir conta definitivamente' }}
+              <button type="submit" class="btn btn-danger" [disabled]="!canDelete || deleteBusy()">
+                {{ deleteBusy() ? 'Excluindo…' : 'Excluir conta definitivamente' }}
               </button>
             </div>
           </form>
@@ -115,12 +126,12 @@
       </div>
     </details>
 
-    <p class="conta-foot">
+    <p class="foot">
       Dúvidas sobre seus dados?
       @if (LEGAL.contactEmail) {
-        <a [href]="'mailto:' + LEGAL.contactEmail">{{ LEGAL.contactEmail }}</a>
+        <a class="link" [href]="'mailto:' + LEGAL.contactEmail">{{ LEGAL.contactEmail }}</a>
       } @else {
-        Veja o <a routerLink="/legal/privacidade">item 11 da Política de Privacidade</a>.
+        Veja o <a class="link" routerLink="/legal/privacidade">item 11 da Política de Privacidade</a>.
       }
     </p>
   }

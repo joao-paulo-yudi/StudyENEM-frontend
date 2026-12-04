@@ -1,7 +1,8 @@
 import { Component, ElementRef, HostListener, ViewChild, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { CookieConsentService } from '../../core/legal';
+import { CookieConsentService } from '../../core/legal/legal';
+import { IconComponent } from '../ui/icon/icon.component';
 
 /**
  * Aviso de cookies compacto no canto da tela. As opções têm o mesmo peso visual
@@ -11,7 +12,7 @@ import { CookieConsentService } from '../../core/legal';
 @Component({
   selector: 'app-cookie-banner',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, IconComponent],
   template: `
     @if (open()) {
       <section class="cookie-card" [attr.role]="custom() ? 'dialog' : 'region'"
@@ -20,8 +21,8 @@ import { CookieConsentService } from '../../core/legal';
         <div class="cookie-head">
           <h2 id="cookie-title" class="cookie-title">{{ custom() ? 'Preferências de cookies' : 'Cookies e privacidade' }}</h2>
           @if (!consent.pending) {
-            <button type="button" class="cookie-x" (click)="consent.closePanel()" aria-label="Fechar preferências">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            <button type="button" class="icon-btn cookie-x" (click)="consent.closePanel()" aria-label="Fechar preferências">
+              <app-icon name="x" [size]="16" />
             </button>
           }
         </div>
@@ -33,9 +34,9 @@ import { CookieConsentService } from '../../core/legal';
             <a routerLink="/legal/cookies">Política de Cookies</a>
           </p>
           <div class="cookie-actions">
-            <button type="button" class="btn btn-sm btn-soft" (click)="consent.necessaryOnly()">Só os necessários</button>
-            <button type="button" class="btn btn-sm btn-soft" (click)="consent.acceptAll()">Permitir todos</button>
-            <button type="button" class="btn-link cookie-more" (click)="customize()">Personalizar</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="consent.necessaryOnly()">Só os necessários</button>
+            <button type="button" class="btn btn-sm btn-secondary" (click)="consent.acceptAll()">Permitir todos</button>
+            <button type="button" class="link cookie-more" (click)="customize()">Personalizar</button>
           </div>
         } @else {
           <ul class="cookie-list">
@@ -52,14 +53,14 @@ import { CookieConsentService } from '../../core/legal';
                   <div class="cookie-item">Login com Google</div>
                   <div class="cookie-desc">Carrega o serviço de login do Google (accounts.google.com), que pode usar cookies próprios.</div>
                 </div>
-                <input id="cookie-google" type="checkbox" role="switch" class="cookie-switch" [(ngModel)]="google" name="google" />
+                <input id="cookie-google" type="checkbox" role="switch" class="switch" [(ngModel)]="google" name="google" />
               </label>
             </li>
           </ul>
           <p class="cookie-desc">Não usamos cookies de publicidade nem de análise de audiência.
             <a routerLink="/legal/cookies">Saiba mais</a></p>
           <div class="cookie-actions">
-            <button type="button" class="btn btn-sm btn-dark" (click)="saveCustom()">Salvar escolhas</button>
+            <button type="button" class="btn btn-sm btn-primary" (click)="saveCustom()">Salvar escolhas</button>
           </div>
         }
       </section>

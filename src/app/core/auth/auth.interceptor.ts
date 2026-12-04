@@ -2,15 +2,15 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { StudentService } from './student.service';
+import { API_URL } from '../api/api-base';
+import { SessionService } from './session.service';
 
 /** Anexa o token JWT às chamadas da API e encerra a sessão quando o token é recusado (401). */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  const session = inject(StudentService);
+  const session = inject(SessionService);
   const router = inject(Router);
 
-  const isApi = req.url.startsWith(environment.apiUrl);
+  const isApi = req.url.startsWith(API_URL);
   const token = session.token;
   const request = isApi && token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 

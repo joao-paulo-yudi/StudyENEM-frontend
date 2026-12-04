@@ -1,202 +1,168 @@
 <div class="page">
-  <header class="dash-head">
+  <header class="page-head">
     <div>
-      <div class="dash-greeting">Olá, {{ firstName }}</div>
-      <h1 class="dash-title">
-        @if (loadError()) { Não foi possível carregar seu desempenho. }
-        @else if (!data()) { Carregando seu desempenho... }
-        @else if (data()!.totalAttempts === 0) { Faça seu primeiro simulado! }
+      <h1 class="page-title">Olá, {{ firstName || 'estudante' }}</h1>
+      <p class="page-sub">
+        @if (loadError()) { Não foi possível carregar seu desempenho agora. }
+        @else if (!data()) { Carregando seu desempenho… }
+        @else if (data()!.totalAttempts === 0) { Comece por um simulado: é a partir das suas respostas que o painel e o plano de estudos são montados. }
         @else if (comparison()) {
           @if (comparison()!.percentageDelta > 0) {
-            Você está avançando: de {{ fmt(comparison()!.previousPercentage) }}% para {{ fmt(comparison()!.currentPercentage) }}% de acertos.
+            No último simulado você subiu de {{ fmt(comparison()!.previousPercentage) }}% para {{ fmt(comparison()!.currentPercentage) }}% de acertos.
           } @else if (comparison()!.percentageDelta < 0) {
-            Seus acertos caíram de {{ fmt(comparison()!.previousPercentage) }}% para {{ fmt(comparison()!.currentPercentage) }}%. Vamos recuperar!
+            No último simulado seus acertos foram de {{ fmt(comparison()!.previousPercentage) }}% para {{ fmt(comparison()!.currentPercentage) }}%.
           } @else {
             Você manteve {{ fmt(comparison()!.currentPercentage) }}% de acertos no último simulado.
           }
         }
-        @else { 1 simulado realizado. Continue praticando! }
-      </h1>
+        @else { Você fez seu primeiro simulado. O próximo já mostra a comparação. }
+      </p>
     </div>
-    <button class="btn btn-primary btn-lg" (click)="go('simulado')">
-      Iniciar simulado
-      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12 H19 M13 6 L19 12 L13 18"/></svg>
-    </button>
+    <a class="btn btn-primary btn-lg" routerLink="/simulado">
+      Novo simulado
+      <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
+    </a>
   </header>
 
   @if (data(); as d) {
-    <!-- KPIs -->
-    <div class="grid-4 kpi-row">
-      <div class="card stat-card">
-        <div class="stat-label">Simulados realizados</div>
+    <section class="stats" aria-label="Resumo">
+      <div class="stat">
+        <div class="stat-label">Simulados feitos</div>
         <div class="stat-value">{{ d.totalAttempts }}</div>
-        <div class="stat-sub">{{ d.totalQuestions }} questões respondidas</div>
+        <div class="stat-note">{{ fmt(d.totalQuestions) }} questões respondidas</div>
       </div>
-      <div class="card stat-card">
+      <div class="stat">
         <div class="stat-label">Aproveitamento geral</div>
-        <div class="stat-value">{{ overallPct() }}%</div>
-        <div class="stat-sub" [style.color]="scoreColor(overallPct())">{{ d.totalCorrect }} de {{ d.totalQuestions }} questões</div>
+        <div class="stat-value">{{ overallPct() }}<small>%</small></div>
+        <div class="stat-note">{{ fmt(d.totalCorrect) }} acertos</div>
       </div>
-      <div class="card stat-card">
+      <div class="stat">
         <div class="stat-label">Nota TRI estimada</div>
         <div class="stat-value">{{ d.triAverage != null ? fmt(d.triAverage) : '–' }}</div>
-        <div class="stat-sub">média das áreas · escala do ENEM</div>
+        <div class="stat-note">média das áreas, escala do ENEM</div>
       </div>
-      <div class="card stat-card">
+      <div class="stat">
         <div class="stat-label">Tempo em simulados</div>
-        <div class="stat-value">{{ studyHours() }}h</div>
-        <div class="stat-sub">
-          {{ d.averageTimePerQuestion != null ? duration(d.averageTimePerQuestion) + ' por questão' : 'tempo total' }}
+        <div class="stat-value">{{ studyHours() }}<small>h</small></div>
+        <div class="stat-note">
+          {{ d.averageTimePerQuestion != null ? duration(d.averageTimePerQuestion) + ' por questão, em média' : 'nenhum simulado ainda' }}
         </div>
       </div>
-    </div>
-
-    <div class="grid-2-1 panel-row">
-      <!-- Evolução -->
-      <div class="card">
-        <div class="panel-head">
-          <div>
-            <h3 class="panel-title">Evolução do desempenho</h3>
-            <div class="panel-sub">Aproveitamento dos últimos simulados</div>
-          </div>
-        </div>
-        <div class="evo-flex">
-          <div class="ring-wrap">
-            <svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true">
-              <circle cx="65" cy="65" r="54" stroke="#F0F2F7" stroke-width="12" fill="none"/>
-              <circle cx="65" cy="65" r="54" stroke="#F26B3A" stroke-width="12" fill="none"
-                stroke-linecap="round"
-                [attr.stroke-dasharray]="circumference"
-                [attr.stroke-dashoffset]="ringOffset()"
-                transform="rotate(-90 65 65)"
-                class="ring-progress"/>
-            </svg>
-            <div class="ring-center">
-              <div class="ring-pct">{{ overallPct() }}%</div>
-              <div class="ring-frac">{{ d.totalCorrect }}/{{ d.totalQuestions }}</div>
-            </div>
-          </div>
-          <div class="evo-chart">
-            @if (evoAttempts().length >= 2) {
-              <div class="chart-box">
-                <app-chart type="line" [data]="evoChart().data" [options]="evoChart().options" />
-              </div>
-            } @else {
-              <div class="empty-note">Faça mais simulados para ver a evolução</div>
-            }
-          </div>
-        </div>
-      </div>
-
-      <!-- Desempenho por área -->
-      <div class="card">
-        <div class="panel-head-block">
-          <h3 class="panel-title">Desempenho por área</h3>
-          <div class="panel-sub">Acertos acumulados e nota estimada pela TRI</div>
-        </div>
-        @if (areaPerf().length === 0) {
-          <div class="empty-note empty-note-left">Faça simulados para ver</div>
-        }
-        <div class="bar-list">
-          @for (a of areaPerf(); track a.areaCode) {
-            <div>
-              <div class="bar-head">
-                <div class="bar-label">
-                  <span class="dot" [style.background]="a.color"></span>
-                  <span class="bar-name">{{ a.short }}</span>
-                </div>
-                <div class="bar-meta">
-                  <span class="bar-pct">{{ a.pct }}%</span>
-                  <span class="bar-frac">{{ a.correct }}/{{ a.total }}</span>
-                </div>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill" [style.width.%]="a.pct" [style.background]="a.color"></div>
-              </div>
-              @if (a.tri) {
-                <div class="bar-tri">Nota TRI {{ fmt(a.tri.score) }} <span class="bar-tri-se">± {{ fmt(a.tri.standardError) }}</span></div>
-              }
-            </div>
-          }
-        </div>
-      </div>
-    </div>
+    </section>
 
     @if (weakest(); as w) {
-      <div class="card reco-card">
-        <div class="reco-inner">
-          <div class="reco-icon" [style.background]="w.color">
-            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2 L15 9 L22 10 L17 15 L18 22 L12 19 L6 22 L7 15 L2 10 L9 9 Z"/>
-            </svg>
-          </div>
-          <div class="reco-body">
-            <div class="reco-label">Sugestão a partir dos seus simulados</div>
-            <div class="reco-title">
-              Foque em <span class="reco-area">{{ w.short }}</span>: {{ w.pct }}% de aproveitamento
-            </div>
-            <div class="reco-sub">
-              É a área com menor aproveitamento nos seus simulados até agora{{ w.tri ? ' (nota TRI estimada: ' + fmt(w.tri.score) + ')' : '' }}. Um simulado focado ajuda a praticar esses conteúdos.
-            </div>
-          </div>
-          <button class="btn btn-primary btn-md" (click)="trainArea(w.areaCode)">Treinar área</button>
+      <section class="next" aria-labelledby="next-title">
+        <span class="next-swatch" [style.background]="w.color" aria-hidden="true"></span>
+        <div class="next-body">
+          <p class="next-label">Próximo passo</p>
+          <h2 class="next-title" id="next-title">Treinar {{ w.short }}</h2>
+          <p class="next-text">
+            É a área com menor aproveitamento até agora: {{ w.pct }}% de acertos
+            ({{ w.correct }} de {{ w.total }}){{ w.tri ? ', nota TRI ' + fmt(w.tri.score) : '' }}.
+          </p>
         </div>
-      </div>
+        <button class="btn btn-secondary" (click)="trainArea(w.areaCode)">Fazer simulado da área</button>
+      </section>
     }
 
-    <div class="grid-2">
-      <div class="card">
+    <div class="grid-main section">
+      <section class="panel">
         <div class="panel-head">
-          <h3 class="panel-title">Simulados recentes</h3>
-          <button class="btn-link" (click)="go('desempenho')">Ver tudo →</button>
+          <div>
+            <h2 class="panel-title">Evolução</h2>
+            <p class="panel-sub">Aproveitamento nos últimos simulados</p>
+          </div>
+          <a class="link link-arrow" routerLink="/desempenho">Desempenho completo <app-icon name="arrow-right" [size]="14" /></a>
+        </div>
+        @if (evoAttempts().length >= 2) {
+          <div class="chart-box">
+            <app-chart type="line" [data]="evoChart().data" [options]="evoChart().options" />
+          </div>
+        } @else {
+          <div class="empty">O gráfico aparece a partir do segundo simulado.</div>
+        }
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Por área</h2>
+            <p class="panel-sub">Acertos acumulados e nota TRI estimada</p>
+          </div>
+        </div>
+        @if (areaPerf().length === 0) {
+          <div class="empty">Sem respostas ainda.</div>
+        }
+        <ul class="areas">
+          @for (a of areaPerf(); track a.areaCode) {
+            <li class="area">
+              <div class="area-head">
+                <span class="area-name"><span class="dot" [style.background]="a.color"></span>{{ a.short }}</span>
+                <span class="area-pct num">{{ a.pct }}%</span>
+              </div>
+              <div class="bar"><div class="bar-fill" [style.width.%]="a.pct" [style.background]="a.color"></div></div>
+              <div class="area-meta num">
+                {{ a.correct }}/{{ a.total }} acertos
+                @if (a.tri) { · TRI {{ fmt(a.tri.score) }} <span class="muted">± {{ fmt(a.tri.standardError) }}</span> }
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <div class="grid-2 section">
+      <section class="panel panel-flush">
+        <div class="list-head">
+          <h2 class="panel-title">Simulados recentes</h2>
+          <a class="link link-arrow" routerLink="/desempenho">Histórico <app-icon name="arrow-right" [size]="14" /></a>
         </div>
         @if (d.history.length === 0) {
-          <div class="empty-note">Nenhum simulado ainda</div>
+          <div class="empty">Nenhum simulado ainda.</div>
         }
-        <div class="recent-list">
-          @for (h of d.history.slice(0, 4); track h.attemptId) {
-            <button class="recent-row" (click)="openResult(h)">
-              <div class="recent-day">
-                <div class="recent-day-num">{{ day(h.date) }}</div>
-              </div>
-              <div class="recent-info">
-                <div class="recent-name">{{ attemptLabel(h) }} · {{ h.total }}q</div>
-                <div class="recent-date">
-                  {{ fmtDate(h.date) }}{{ h.timeTakenSeconds ? ' · ' + duration(h.timeTakenSeconds) : '' }}
-                </div>
-              </div>
-              <div class="recent-score">
-                <div class="recent-pct" [style.color]="scoreColor(h.percentage)">{{ fmt(h.percentage) }}%</div>
-                <div class="recent-frac">{{ h.triAverage != null ? 'TRI ' + fmt(h.triAverage) : h.correct + '/' + h.total }}</div>
-              </div>
-            </button>
+        <ul class="list">
+          @for (h of d.history.slice(0, 5); track h.attemptId) {
+            <li>
+              <button class="list-row" (click)="openResult(h)">
+                <span class="list-main">
+                  <span class="list-title">{{ attemptLabel(h) }}</span>
+                  <span class="list-sub">
+                    {{ fmtDate(h.date) }} · {{ h.total }} questões{{ h.timeTakenSeconds ? ' · ' + duration(h.timeTakenSeconds) : '' }}
+                  </span>
+                </span>
+                <span class="list-end">
+                  <span class="list-score num" [style.color]="scoreColor(h.percentage)">{{ fmt(h.percentage) }}%</span>
+                  <span class="list-sub num">{{ h.triAverage != null ? 'TRI ' + fmt(h.triAverage) : h.correct + '/' + h.total }}</span>
+                </span>
+              </button>
+            </li>
           }
-        </div>
-      </div>
+        </ul>
+      </section>
 
-      <div class="card">
-        <div class="panel-head">
-          <h3 class="panel-title">Conteúdos sugeridos</h3>
-          <button class="btn-link" (click)="go('plano')">Ver plano →</button>
+      <section class="panel panel-flush">
+        <div class="list-head">
+          <h2 class="panel-title">Conteúdos com prioridade alta</h2>
+          <a class="link link-arrow" routerLink="/plano">Plano de estudos <app-icon name="arrow-right" [size]="14" /></a>
         </div>
         @if (topPlan().length === 0) {
-          <div class="empty-note">Faça simulados para receber sugestões</div>
+          <div class="empty">Nenhum conteúdo com prioridade alta por enquanto.</div>
         }
-        <div class="suggest-list">
+        <ul class="list">
           @for (p of topPlan(); track p.topicId) {
-            <div class="suggest-row">
-              <div class="suggest-bar" [style.background]="areaColor(p.areaCode)"></div>
-              <div class="suggest-info">
-                <div class="suggest-topic">{{ p.topic }}</div>
-                <div class="suggest-reason">{{ p.subject }} · {{ p.reason }}</div>
-              </div>
-              <button class="btn btn-secondary btn-sm" (click)="trainTopic(p)">Treinar</button>
-            </div>
+            <li class="list-row list-static">
+              <span class="dot" [style.background]="areaColor(p.areaCode)" aria-hidden="true"></span>
+              <span class="list-main">
+                <span class="list-title">{{ p.topic }}</span>
+                <span class="list-sub">{{ p.subject }} · {{ p.reason }}</span>
+              </span>
+              <button class="btn btn-secondary btn-sm" (click)="trainTopic(p)" [attr.aria-label]="'Treinar ' + p.topic">Treinar</button>
+            </li>
           }
-        </div>
-      </div>
+        </ul>
+      </section>
     </div>
   } @else if (!loadError()) {
-    <div class="loading-note">Carregando...</div>
+    <div class="loading" role="status">Carregando…</div>
   }
 </div>

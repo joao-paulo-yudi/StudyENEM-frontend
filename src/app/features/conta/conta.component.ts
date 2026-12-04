@@ -2,10 +2,13 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AccountDto, ApiService } from '../../core/api.service';
-import { CookieConsentService, LEGAL, LEGAL_DOCS } from '../../core/legal';
-import { StudentService } from '../../core/student.service';
+import { AccountApi } from '../../core/api/account.api';
+import { SessionService } from '../../core/auth/session.service';
+import { apiErrorMessage } from '../../core/http/api-error';
+import { CookieConsentService, LEGAL, LEGAL_DOCS } from '../../core/legal/legal';
+import { AccountDto } from '../../core/models';
 import { ConsentFieldsComponent, consentError, emptyConsent, toConsentDto } from '../../shared/consent/consent-fields.component';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /**
  * Conta e privacidade: dados do cadastro, aceite dos termos, preferências de cookies,
@@ -14,13 +17,13 @@ import { ConsentFieldsComponent, consentError, emptyConsent, toConsentDto } from
 @Component({
   selector: 'app-conta',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, ConsentFieldsComponent],
+  imports: [DatePipe, FormsModule, RouterLink, ConsentFieldsComponent, IconComponent],
   templateUrl: './conta.component.html',
   styleUrl: './conta.component.css',
 })
 export class ContaComponent implements OnInit {
-  private api = inject(ApiService);
-  private student = inject(StudentService);
+  private accountApi = inject(AccountApi);
+  private session = inject(SessionService);
   private router = inject(Router);
   readonly cookies = inject(CookieConsentService);
   readonly LEGAL = LEGAL;
@@ -45,7 +48,7 @@ export class ContaComponent implements OnInit {
 
   load() {
     this.loadError.set(false);
-    this.api.getAccount().subscribe({
+    this.accountApi.get().subscribe({
       next: a => this.account.set(a),
       error: () => this.loadError.set(true),
     });
@@ -58,7 +61,7 @@ export class ContaComponent implements OnInit {
   }
 
   accessLabel(a: AccountDto) {
-    return [a.hasPassword ? 'E-mail e senha' : null, a.hasGoogle ? 'Google' : null].filter(Boolean).join(' · ') || '—';
+    return [a.hasPassword ? 'E-mail e senha' : null, a.hasGoogle ? 'Google' : null].filter(Boolean).join(' e ') || '–';
   }
 
   acceptTerms() {
@@ -66,16 +69,16 @@ export class ContaComponent implements OnInit {
     if (problem) { this.consentMsg.set(problem); return; }
     this.consentMsg.set('');
     this.consentBusy.set(true);
-    this.api.acceptTerms(toConsentDto(this.consent)).subscribe({
+    this.accountApi.acceptTerms(toConsentDto(this.consent)).subscribe({
       next: user => {
-        this.student.updateUser(user);
+        this.session.updateUser(user);
         this.consentBusy.set(false);
         this.consent = emptyConsent();
         this.load();
       },
       error: err => {
         this.consentBusy.set(false);
-        this.consentMsg.set(err?.error?.message ?? 'Não foi possível registrar o aceite.');
+        this.consentMsg.set(apiErrorMessage(err, 'Não foi possível registrar o aceite.'));
       },
     });
   }
@@ -83,12 +86,12 @@ export class ContaComponent implements OnInit {
   downloadData() {
     this.exportMsg.set('');
     this.exportBusy.set(true);
-    this.api.exportAccount().subscribe({
+    this.accountApi.export().subscribe({
       next: blob => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `studyenem-meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `estudenem-meus-dados-${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         this.exportBusy.set(false);
@@ -110,14 +113,14 @@ export class ContaComponent implements OnInit {
     if (!this.canDelete || this.deleteBusy()) return;
     this.deleteError.set('');
     this.deleteBusy.set(true);
-    this.api.deleteAccount({ confirmation: this.confirmation.trim(), password: this.password || null }).subscribe({
+    this.accountApi.delete({ confirmation: this.confirmation.trim(), password: this.password || null }).subscribe({
       next: () => {
-        this.student.clear();
+        this.session.clear();
         this.router.navigate(['/login'], { queryParams: { conta: 'excluida' } });
       },
       error: err => {
         this.deleteBusy.set(false);
-        this.deleteError.set(err?.error?.message ?? 'Não foi possível excluir a conta.');
+        this.deleteError.set(apiErrorMessage(err, 'Não foi possível excluir a conta.'));
       },
     });
   }
