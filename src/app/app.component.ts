@@ -26,6 +26,8 @@ export class AppComponent {
   activeRoute = '';
   fullscreen = false;
 
+  @ViewChild('main') private main?: ElementRef<HTMLElement>;
+
   @ViewChild('menuBtn') private menuBtn?: ElementRef<HTMLButtonElement>;
   private drawerWasOpen = false;
 
@@ -45,6 +47,12 @@ export class AppComponent {
       this.activeRoute = url.replace(/^\//, '').split('/')[0] || 'home';
       this.layout.closeDrawer();
     });
+  }
+
+  /** "Pular para o conteúdo": leva o foco ao início da área principal. */
+  skipToContent(event: Event) {
+    event.preventDefault();
+    this.main?.nativeElement.focus();
   }
 
   get sectionTitle() { return SECTION_TITLES[this.activeRoute] ?? 'StudyENEM'; }

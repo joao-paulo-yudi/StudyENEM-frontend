@@ -2,7 +2,7 @@
   <!-- Barra superior -->
   <div class="run-topbar">
     <div class="run-brand">
-      <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 40 40" fill="none">
         <rect x="2" y="2" width="36" height="36" rx="10" fill="#F26B3A"/>
         <path d="M11 26 L11 14 L17 14 L17 26 Z" fill="#fff"/>
         <path d="M20 26 L20 18 L26 18 L26 26 Z" fill="#fff" opacity=".7"/>
@@ -13,7 +13,7 @@
     <div class="run-topright">
       @if (timed()) {
         <div class="run-timer" [class.run-timer-warn]="nearLimit()" title="Tempo restante">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
           </svg>
           <span class="run-timer-text">{{ clock() }}</span>
@@ -66,18 +66,18 @@
 
       <div class="q-nav">
         <button class="btn btn-secondary btn-md" [disabled]="current() === 0" (click)="prev()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
           Anterior
         </button>
         @if (current() < total() - 1) {
           <button class="btn btn-primary btn-md" (click)="next()">
             Próxima
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12H19M13 6l6 6-6 6"/></svg>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12H19M13 6l6 6-6 6"/></svg>
           </button>
         } @else {
           <button class="btn btn-primary btn-md" (click)="requestSubmit()" [disabled]="submitting()">
             {{ submitting() ? 'Enviando...' : 'Finalizar simulado' }}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></svg>
           </button>
         }
       </div>
@@ -97,7 +97,8 @@
               [class.current]="i === current()"
               (click)="goTo(i)"
               [title]="'Questão ' + (i + 1)"
-              [attr.aria-label]="'Ir para a questão ' + (i + 1)"></button>
+              [attr.aria-label]="'Ir para a questão ' + (i + 1) + (answers()[i] ? ' (respondida)' : '')"
+              [attr.aria-current]="i === current() ? 'step' : null"></button>
           }
         </div>
         <div class="dot-legend">
@@ -129,11 +130,11 @@
 
 @if (showQuitModal()) {
   <div class="modal-overlay" (click)="showQuitModal.set(false)">
-    <div class="card modal" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">Sair do simulado?</h3>
-      <p class="modal-text">Seu progresso será perdido. Tem certeza que deseja sair?</p>
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="quit-title" aria-describedby="quit-text" (click)="$event.stopPropagation()">
+      <h3 class="modal-title" id="quit-title">Sair do simulado?</h3>
+      <p class="modal-text" id="quit-text">Seu progresso será perdido. Tem certeza que deseja sair?</p>
       <div class="modal-actions">
-        <button class="btn btn-secondary btn-md modal-btn" (click)="showQuitModal.set(false)">Continuar</button>
+        <button class="btn btn-secondary btn-md modal-btn" (click)="showQuitModal.set(false)" appAutofocus>Continuar</button>
         <button class="btn btn-primary btn-md modal-btn modal-btn-danger" (click)="quit()">Sair</button>
       </div>
     </div>
@@ -142,14 +143,14 @@
 
 @if (showSubmitModal()) {
   <div class="modal-overlay" (click)="showSubmitModal.set(false)">
-    <div class="card modal" (click)="$event.stopPropagation()">
-      <h3 class="modal-title">Finalizar simulado?</h3>
-      <p class="modal-text">
+    <div class="card modal" role="dialog" aria-modal="true" aria-labelledby="submit-title" aria-describedby="submit-text" (click)="$event.stopPropagation()">
+      <h3 class="modal-title" id="submit-title">Finalizar simulado?</h3>
+      <p class="modal-text" id="submit-text">
         Você deixou {{ blankCount() }} {{ blankCount() === 1 ? 'questão' : 'questões' }} em branco.
         Como no ENEM, questões em branco contam como erro.
       </p>
       <div class="modal-actions">
-        <button class="btn btn-secondary btn-md modal-btn" (click)="showSubmitModal.set(false)">Revisar</button>
+        <button class="btn btn-secondary btn-md modal-btn" (click)="showSubmitModal.set(false)" appAutofocus>Revisar</button>
         <button class="btn btn-primary btn-md modal-btn" (click)="submit()">Finalizar</button>
       </div>
     </div>
@@ -158,12 +159,12 @@
 
 @if (timeUp()) {
   <div class="modal-overlay">
-    <div class="card modal">
-      <h3 class="modal-title">Tempo esgotado</h3>
-      <p class="modal-text">{{ submitError() || 'Enviando suas respostas...' }}</p>
+    <div class="card modal" role="alertdialog" aria-modal="true" aria-labelledby="timeup-title" aria-describedby="timeup-text">
+      <h3 class="modal-title" id="timeup-title">Tempo esgotado</h3>
+      <p class="modal-text" id="timeup-text" aria-live="polite">{{ submitError() || 'Enviando suas respostas...' }}</p>
       @if (submitError()) {
         <div class="modal-actions">
-          <button class="btn btn-primary btn-md modal-btn" (click)="submit()">Tentar novamente</button>
+          <button class="btn btn-primary btn-md modal-btn" (click)="submit()" appAutofocus>Tentar novamente</button>
         </div>
       }
     </div>
