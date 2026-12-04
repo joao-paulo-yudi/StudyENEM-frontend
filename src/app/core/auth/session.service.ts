@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { AuthResponseDto, AuthUserDto } from './api.service';
+import { AuthResponseDto, AuthUserDto } from '../models';
 
 interface Session {
   token: string;
@@ -7,9 +7,12 @@ interface Session {
   user: AuthUserDto;
 }
 
-/** Sessão do estudante: token JWT e dados do usuário, persistidos no localStorage. */
+/**
+ * Sessão do estudante: token JWT e dados do usuário, persistidos no localStorage.
+ * A chave mantém o nome anterior (studyenem_session) para não desconectar quem já está logado.
+ */
 @Injectable({ providedIn: 'root' })
-export class StudentService {
+export class SessionService {
   private readonly KEY = 'studyenem_session';
   private readonly session = signal<Session | null>(this.load());
 
@@ -31,6 +34,7 @@ export class StudentService {
   get token(): string | null { return this.isLoggedIn ? this.session()!.token : null; }
   get user(): AuthUserDto | null { return this.session()?.user ?? null; }
   get name(): string | null { return this.session()?.user.name ?? null; }
+  get firstName(): string { return (this.name ?? '').trim().split(/\s+/)[0] ?? ''; }
   get email(): string | null { return this.session()?.user.email ?? null; }
 
   get isLoggedIn(): boolean {

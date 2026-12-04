@@ -3,8 +3,10 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
-import { CookieConsentService, LEGAL, LEGAL_DOCS, LegalDoc } from '../../core/legal';
-import { StudentService } from '../../core/student.service';
+import { SessionService } from '../../core/auth/session.service';
+import { CookieConsentService, LEGAL, LEGAL_DOCS, LegalDoc } from '../../core/legal/legal';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { LogoComponent } from '../../shared/ui/logo/logo.component';
 
 /**
  * Documentos legais: Política de Privacidade, Termos de Uso, Política de Cookies e
@@ -13,13 +15,13 @@ import { StudentService } from '../../core/student.service';
 @Component({
   selector: 'app-legal',
   standalone: true,
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, LogoComponent, IconComponent],
   templateUrl: './legal.component.html',
   styleUrl: './legal.component.css',
 })
 export class LegalComponent {
   private route = inject(ActivatedRoute);
-  readonly student = inject(StudentService);
+  readonly session = inject(SessionService);
   readonly cookies = inject(CookieConsentService);
 
   readonly LEGAL = LEGAL;

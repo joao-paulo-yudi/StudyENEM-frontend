@@ -1,13 +1,14 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { ApiService, Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/api.service';
-import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
-import { formatNumber, scoreColor } from '../../core/format';
+import { Router, RouterLink } from '@angular/router';
+import { PerformanceApi } from '../../core/api/performance.api';
+import { Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/models';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
+import { formatMinutes, formatNumber, scoreColor } from '../../core/utils/format';
+import { IconComponent, IconName } from '../../shared/ui/icon/icon.component';
 
 interface ResourceGroup { kind: ResourceKind; label: string; resources: StudyResourceDto[]; }
 
-/** Rótulo e ícone de cada tipo de fonte de estudo. */
+/** Rótulo de cada tipo de fonte de estudo, na ordem em que aparecem. */
 const RESOURCE_GROUPS: { kind: ResourceKind; label: string }[] = [
   { kind: 'video', label: 'Videoaulas' },
   { kind: 'exercicio', label: 'Exercícios' },
@@ -17,12 +18,12 @@ const RESOURCE_GROUPS: { kind: ResourceKind; label: string }[] = [
 @Component({
   selector: 'app-plano',
   standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink, IconComponent],
   templateUrl: './plano.component.html',
   styleUrl: './plano.component.css',
 })
 export class PlanoComponent implements OnInit {
-  private api = inject(ApiService);
+  private performance = inject(PerformanceApi);
   private router = inject(Router);
 
   data = signal<StudyPlanDto | null>(null);
@@ -34,9 +35,9 @@ export class PlanoComponent implements OnInit {
 
   readonly filters = [
     { id: 'todos' as const, label: 'Todos' },
-    { id: 'alta' as const, label: 'Alta prioridade' },
-    { id: 'média' as const, label: 'Média prioridade' },
-    { id: 'baixa' as const, label: 'Baixa prioridade' },
+    { id: 'alta' as const, label: 'Alta' },
+    { id: 'média' as const, label: 'Média' },
+    { id: 'baixa' as const, label: 'Baixa' },
   ];
 
   filtered = computed(() => {
@@ -55,7 +56,7 @@ export class PlanoComponent implements OnInit {
     .reduce((total, day) => total + day.tasks.filter(t => t.topicId !== null).length, 0));
 
   ngOnInit() {
-    this.api.getStudyPlan().subscribe({
+    this.performance.studyPlan().subscribe({
       next: d => {
         this.data.set(d);
         // O primeiro conteúdo já abre com as recomendações à vista.
@@ -83,7 +84,7 @@ export class PlanoComponent implements OnInit {
   videoCount(item: StudyPlanItemDto) { return item.resources.filter(r => r.kind === 'video').length; }
   exerciseCount(item: StudyPlanItemDto) { return item.resources.filter(r => r.kind !== 'video').length; }
 
-  go(route: string) { this.router.navigate(['/' + route]); }
+  private go(route: string) { this.router.navigate(['/' + route]); }
 
   train(item: { topicId: number; topic: string }) {
     this.router.navigate(['/simulado'], { queryParams: { topic: item.topicId, topicName: item.topic } });
@@ -99,18 +100,15 @@ export class PlanoComponent implements OnInit {
     this.go(task.action === 'revisar' ? 'desempenho' : 'simulado');
   }
 
+  readonly resourceIcons: Record<ResourceKind, IconName> = { video: 'play', exercicio: 'task', material: 'doc' };
+
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
   readonly areaInk = areaInk;
   readonly areaShort = areaShort;
+  readonly duration = formatMinutes;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }
-  /** 45min · 1h20 */
-  duration(minutes: number) {
-    if (minutes < 60) return `${minutes}min`;
-    const rest = minutes % 60;
-    return rest === 0 ? `${minutes / 60}h` : `${Math.floor(minutes / 60)}h${rest.toString().padStart(2, '0')}`;
-  }
-  priorityBg(p: string) { return p === 'alta' ? '#FEE2E2' : p === 'média' ? '#FEF3E2' : '#DCF5EB'; }
-  priorityColor(p: string) { return p === 'alta' ? '#B42318' : p === 'média' ? '#8A6214' : '#047857'; }
+  /** Prioridade alta em vermelho, média em âmbar e baixa em verde (tokens de estado). */
+  priorityClass(p: Priority) { return p === 'alta' ? 'prio-high' : p === 'média' ? 'prio-mid' : 'prio-low'; }
   masteryColor(m: number) { return scoreColor(m); }
 }

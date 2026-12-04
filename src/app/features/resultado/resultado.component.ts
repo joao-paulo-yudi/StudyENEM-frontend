@@ -1,21 +1,22 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService, AttemptResultDto, TopicResultDto } from '../../core/api.service';
-import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
-import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/format';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AttemptsApi } from '../../core/api/attempts.api';
+import { AnswerResultDto, AttemptResultDto, TopicResultDto } from '../../core/models';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
+import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 type Tab = 'areas' | 'conteudos' | 'gabarito' | 'sugestoes';
 
 @Component({
   selector: 'app-resultado',
   standalone: true,
-  imports: [CommonModule],
+  imports: [RouterLink, IconComponent],
   templateUrl: './resultado.component.html',
   styleUrl: './resultado.component.css',
 })
 export class ResultadoComponent implements OnInit {
-  private api = inject(ApiService);
+  private attempts = inject(AttemptsApi);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -23,12 +24,11 @@ export class ResultadoComponent implements OnInit {
   loadError = signal(false);
   tab = signal<Tab>('areas');
 
-  readonly circ = 2 * Math.PI * 62;
   readonly tabs: { id: Tab; label: string }[] = [
     { id: 'areas', label: 'Por área' },
     { id: 'conteudos', label: 'Por conteúdo' },
     { id: 'gabarito', label: 'Gabarito' },
-    { id: 'sugestoes', label: 'Sugestões' },
+    { id: 'sugestoes', label: 'O que revisar' },
   ];
 
   wrong = computed(() => {
@@ -49,18 +49,22 @@ export class ResultadoComponent implements OnInit {
   ngOnInit() {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!id) { this.router.navigate(['/home']); return; }
-    this.api.getAttemptResult(id).subscribe({
+    this.attempts.result(id).subscribe({
       next: r => this.result.set(r),
       error: () => this.loadError.set(true),
     });
   }
 
-  ringOffset(percentage: number) { return this.circ - (percentage / 100) * this.circ; }
+  /** Situação da resposta no gabarito. */
+  status(a: AnswerResultDto): 'anulada' | 'certa' | 'errada' | 'branco' {
+    if (!a.correctOption) return 'anulada';
+    if (a.isCorrect) return 'certa';
+    return a.selectedOption ? 'errada' : 'branco';
+  }
 
   train(t: TopicResultDto) {
     this.router.navigate(['/simulado'], { queryParams: { topic: t.topicId, topicName: t.topic } });
   }
-  go(route: string) { this.router.navigate(['/' + route]); }
 
   readonly areaShort = areaShort;
   readonly areaColor = areaColor;

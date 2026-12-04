@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { AreaCode, ExamQuestionDto, ForeignLanguage, StartAttemptResponseDto } from './api.service';
+import { AreaCode, ExamQuestionDto, ForeignLanguage, StartAttemptResponseDto } from '../models';
 
 export interface ExamConfig {
   mode: 'geral' | 'foco';
