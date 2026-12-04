@@ -1,104 +1,69 @@
-/* Brand panel */
-.brand-top { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; }
-.brand-name { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
-.brand-sub { font-size: 11px; opacity: .8; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
-
-.brand-hero {
-  flex: 1; display: flex; flex-direction: column; justify-content: center;
-  max-width: 460px; position: relative; z-index: 1;
+.login {
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
-.brand-kicker { font-size: 12px; color: var(--yellow); text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
-.brand-headline { margin: 14px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
-.brand-accent { color: var(--orange); }
-.brand-desc { font-size: 15px; opacity: .85; margin-top: 20px; line-height: 1.6; }
 
-.brand-features { margin-top: 36px; display: flex; flex-direction: column; gap: 12px; }
-.brand-feature { display: flex; align-items: center; gap: 14px; }
-.brand-feature-icon {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: rgba(255,255,255,.08); display: grid; place-items: center; flex-shrink: 0;
+/* ── Apresentação ─────────────────────────────────────────── */
+.intro {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+  padding: 40px 56px; border-right: 1px solid var(--line);
 }
-.brand-feature-text { font-size: 14px; opacity: .85; }
+.intro-body { max-width: 480px; }
+.intro-title { font-size: 38px; font-weight: 700; letter-spacing: -.035em; line-height: 1.12; }
+.intro-title mark { background: none; color: inherit; box-shadow: inset 0 -.32em 0 var(--hl); padding: 0 2px; }
 
-.brand-footer { position: relative; z-index: 1; font-size: 11.5px; opacity: .8; letter-spacing: .02em; }
+.intro-steps { list-style: none; margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
+.intro-steps li { display: flex; gap: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.5; }
+.intro-steps strong { color: var(--ink); }
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; margin-top: -1px;
+  display: grid; place-items: center; border: 1px solid var(--line-strong);
+  font-size: 12.5px; font-weight: 650; color: var(--ink); background: var(--surface);
+}
+.intro-foot { font-size: 12.5px; color: var(--muted); }
 
-/* Form panel */
-.login-form-pane { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 32px; }
-.login-form { width: 100%; max-width: 400px; }
-.form-title { margin: 0; font-size: 26px; font-weight: 700; color: var(--navy); letter-spacing: -.02em; }
-.form-subtitle { font-size: 14px; color: var(--muted); margin: 8px 0 28px; }
+/* ── Formulário ───────────────────────────────────────────── */
+.pane {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px 24px; background: var(--surface);
+}
+.pane-inner { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 28px; }
+.pane-logo { display: none; }
 
-.social-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
-/* O iframe do Google Identity Services é inserido aqui; vazio, não ocupa espaço. */
-.google-button { display: flex; justify-content: center; }
+.form { display: flex; flex-direction: column; gap: 18px; }
+.form-title { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+.form-sub { margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+.social { display: flex; flex-direction: column; gap: 10px; }
+.google-button { min-height: 44px; display: flex; justify-content: center; }
 .google-button:empty { display: none; }
+.social-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
-.divider {
-  display: flex; align-items: center; gap: 12px; color: var(--muted);
-  font-size: 11.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .06em;
-}
-.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 .fields { display: flex; flex-direction: column; gap: 14px; }
-/* Com login social, o divisor "ou com e-mail" separa os botões dos campos. */
-.divider + .fields { margin-top: 22px; }
-.field { display: block; }
-.field-label { font-size: 12.5px; font-weight: 600; color: var(--navy); display: block; margin-bottom: 6px; }
+.input { height: 44px; }
+.password { position: relative; display: block; }
+.password .input { padding-right: 46px; }
+.password-toggle { position: absolute; right: 4px; top: 4px; color: var(--muted); }
 
-.password-wrap { position: relative; }
-.password-toggle {
-  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-  background: none; border: none; cursor: pointer; padding: 6px;
-  color: var(--muted); display: grid; place-items: center;
-}
+.consent-box { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
 
-.alert { margin-top: 16px; padding: 11px 14px; border-radius: 10px; font-size: 13px; }
-.alert-error { background: #FDE3DA; color: var(--danger); }
-.alert-info { background: #FFF4DA; color: #8A6214; }
+.switch-mode { font-size: 13.5px; color: var(--muted); text-align: center; }
 
-.submit-btn { width: 100%; margin-top: 22px; }
-
-.switch-mode { text-align: center; margin-top: 22px; font-size: 13.5px; color: var(--muted); }
-.switch-link {
-  background: none; border: none; cursor: pointer;
-  color: var(--orange-ink); font-weight: 600; font-size: 13.5px; padding: 0;
-}
-
-.test-hint { text-align: center; margin-top: 18px; font-size: 12px; color: var(--muted); }
-.test-hint b { color: var(--sub); }
-
-/* Marca compacta (só aparece quando o painel lateral some) */
-.login-mobile-brand { display: none; align-items: center; gap: 11px; margin-bottom: 26px; }
-.mobile-brand-name { font-size: 18px; font-weight: 700; color: var(--navy); letter-spacing: -.02em; line-height: 1.1; }
-.mobile-brand-sub { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; margin-top: 2px; }
+.legal { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; }
+.legal a { color: var(--muted); }
+.legal a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 1100px) {
-  .login-brand { padding: 40px 36px 36px; }
-  .brand-headline { font-size: 32px; }
-  .brand-desc { font-size: 14px; margin-top: 16px; }
+  .intro { padding: 36px 40px; }
+  .intro-title { font-size: 32px; }
 }
 
-/* Abaixo de 880px o painel de marca é ocultado (styles.css) */
-@media (max-width: 880px) {
-  .login-mobile-brand { display: flex; }
-  .login-form-pane { align-items: flex-start; padding: 32px 20px 48px; }
+@media (max-width: 860px) {
+  .login { grid-template-columns: 1fr; }
+  .intro { display: none; }
+  .pane { align-items: flex-start; padding: 32px 20px calc(32px + env(safe-area-inset-bottom)); }
+  .pane-logo { display: block; }
 }
-
-@media (max-width: 520px) {
-  .form-title { font-size: 22px; }
-  .form-subtitle { font-size: 13.5px; margin-bottom: 22px; }
-  .social-group { margin-bottom: 18px; }
-  .login-form-pane { padding: 26px 16px 40px; }
-}
-
-/* Aviso discreto sob o botão do Google (antes do consentimento) */
-.social-note { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.45; margin-top: -2px; }
-.social-note a, .login-legal a { color: var(--sub); text-decoration: underline; text-underline-offset: 2px; }
-
-.consent-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
-
-/* Links legais no rodapé do formulário */
-.login-legal { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 14px; margin-top: 26px; font-size: 12px; }
-.login-legal a { color: var(--muted); }
-.login-legal a:hover { color: var(--text); }
-.login-info { margin: -10px 0 20px; }

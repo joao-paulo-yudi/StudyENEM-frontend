@@ -1,22 +1,24 @@
 import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ApiService } from '../../core/api.service';
-import { ExamStateService } from '../../core/exam-state.service';
-import { areaColor, areaInk, areaShort, areaSoft } from '../../core/areas.config';
-import { formatClock, formatDuration } from '../../core/format';
-import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
+import { AttemptsApi } from '../../core/api/attempts.api';
+import { ExamStateService } from '../../core/exam/exam-state.service';
+import { apiErrorMessage } from '../../core/http/api-error';
+import { areaColor, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
+import { formatClock, formatDuration } from '../../core/utils/format';
 import { AutofocusDirective } from '../../shared/a11y/autofocus.directive';
+import { MarkdownPipe } from '../../shared/markdown/markdown.pipe';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { LogoComponent } from '../../shared/ui/logo/logo.component';
 
 @Component({
   selector: 'app-simulado-run',
   standalone: true,
-  imports: [CommonModule, MarkdownPipe, AutofocusDirective],
+  imports: [MarkdownPipe, AutofocusDirective, IconComponent, LogoComponent],
   templateUrl: './simulado-run.component.html',
   styleUrl: './simulado-run.component.css',
 })
 export class SimuladoRunComponent implements OnInit, OnDestroy {
-  private api = inject(ApiService);
+  private attempts = inject(AttemptsApi);
   private router = inject(Router);
   private examState = inject(ExamStateService);
 
@@ -68,7 +70,7 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
     if (!c) return '';
     if (c.topicName) return `Treino · ${c.topicName}`;
     if (c.mode === 'foco') return `Foco · ${areaShort(c.areaCode)}`;
-    return this.total() === 180 ? 'Prova completa' : 'Simulado Geral';
+    return this.total() === 180 ? 'Prova completa' : 'Simulado geral';
   });
 
   ngOnInit() {
@@ -133,7 +135,7 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
 
     const answers = this.answers();
     const times = this.examState.timeSpent();
-    this.api.submitAttempt(this.examState.attemptId(), {
+    this.attempts.submit(this.examState.attemptId(), {
       timeTakenSeconds: this.elapsed(),
       answers: this.questions().map((q, i) => ({
         questionId: q.id,
@@ -147,7 +149,7 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
       },
       error: err => {
         this.submitting.set(false);
-        this.submitError.set(err?.error?.message ?? 'Não foi possível enviar o simulado. Verifique a conexão e tente novamente.');
+        this.submitError.set(apiErrorMessage(err, 'Não foi possível enviar o simulado. Verifique a conexão e tente novamente.'));
       },
     });
   }

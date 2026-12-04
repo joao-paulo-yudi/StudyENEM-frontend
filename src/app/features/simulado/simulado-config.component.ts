@@ -1,20 +1,22 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService, AreaCode, ForeignLanguage } from '../../core/api.service';
-import { ExamConfig, ExamStateService } from '../../core/exam-state.service';
-import { AREA_LIST, getAreaByCode } from '../../core/areas.config';
-import { SECONDS_PER_QUESTION, formatDuration } from '../../core/format';
+import { AttemptsApi } from '../../core/api/attempts.api';
+import { ExamConfig, ExamStateService } from '../../core/exam/exam-state.service';
+import { apiErrorMessage } from '../../core/http/api-error';
+import { AreaCode, ForeignLanguage } from '../../core/models';
+import { AREA_LIST, getAreaByCode } from '../../core/utils/areas';
+import { SECONDS_PER_QUESTION, formatDuration } from '../../core/utils/format';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 @Component({
   selector: 'app-simulado-config',
   standalone: true,
-  imports: [CommonModule],
+  imports: [IconComponent],
   templateUrl: './simulado-config.component.html',
   styleUrl: './simulado-config.component.css',
 })
 export class SimuladoConfigComponent implements OnInit {
-  private api = inject(ApiService);
+  private attempts = inject(AttemptsApi);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private examState = inject(ExamStateService);
@@ -79,10 +81,13 @@ export class SimuladoConfigComponent implements OnInit {
   }
 
   countHint(n: number): string {
-    if (n === 180) return 'prova completa';
-    if (n === 90) return '1 dia de prova';
-    return '~' + formatDuration(n * SECONDS_PER_QUESTION);
+    if (n === 180) return 'Prova completa, os dois dias';
+    if (n === 90) return 'Um dia de prova';
+    return 'Cerca de ' + formatDuration(n * SECONDS_PER_QUESTION);
   }
+
+  /** Rótulo do modo no resumo. */
+  modeLabel = computed(() => this.topic() ? 'Treino de conteúdo' : this.mode() === 'foco' ? 'Foco em uma área' : 'Simulado geral');
 
   start() {
     if (!this.canStart()) return;
@@ -100,7 +105,7 @@ export class SimuladoConfigComponent implements OnInit {
       timed: this.timer(),
     };
 
-    this.api.startAttempt({
+    this.attempts.start({
       mode: config.mode,
       count: config.count,
       areaCode: config.areaCode,
@@ -114,7 +119,7 @@ export class SimuladoConfigComponent implements OnInit {
       },
       error: err => {
         this.loading.set(false);
-        this.error.set(err?.error?.message ?? 'Erro ao iniciar o simulado. Tente novamente.');
+        this.error.set(apiErrorMessage(err, 'Não foi possível iniciar o simulado. Tente novamente.'));
       },
     });
   }
