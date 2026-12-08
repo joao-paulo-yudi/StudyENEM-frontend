@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AttemptsApi } from '../../core/api/attempts.api';
 import { ExamStateService } from '../../core/exam/exam-state.service';
@@ -33,12 +33,20 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
   submitError = signal('');
   showQuitModal = signal(false);
   showSubmitModal = signal(false);
+  /** Celular: mapa das questões aberto como painel inferior. */
+  mapOpen = signal(false);
+  /** Sentido da última troca de questão, para a animação deslizar do lado certo. */
+  direction = signal<'next' | 'prev'>('next');
+
+  @ViewChild('mapButton') private mapButton?: ElementRef<HTMLButtonElement>;
+  @ViewChild('mapClose') private mapClose?: ElementRef<HTMLButtonElement>;
 
   /** Esc fecha os diálogos de confirmação (não o de tempo esgotado, que está enviando). */
   @HostListener('document:keydown.escape')
   closeDialogs() {
     this.showQuitModal.set(false);
     this.showSubmitModal.set(false);
+    if (this.mapOpen()) this.closeMap();
   }
   alertDismissed = signal(false);
   timeUp = signal(false);
@@ -108,7 +116,23 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
   goTo(index: number) {
     if (index === this.current() || index < 0 || index >= this.total()) return;
     this.recordTime();
+    this.direction.set(index > this.current() ? 'next' : 'prev');
     this.current.set(index);
+    if (this.mapOpen()) this.closeMap();
+    // No celular a navegação fica embaixo: a questão nova começa do topo.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  openMap() {
+    this.mapOpen.set(true);
+    setTimeout(() => this.mapClose?.nativeElement.focus());
+  }
+
+  /** Fecha o mapa e, se pedido, devolve o foco ao botão que o abriu. */
+  closeMap(restoreFocus = true) {
+    this.mapOpen.set(false);
+    if (restoreFocus) setTimeout(() => this.mapButton?.nativeElement.focus());
   }
   prev() { this.goTo(this.current() - 1); }
   next() { this.goTo(this.current() + 1); }
@@ -121,6 +145,7 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
   }
 
   requestSubmit() {
+    this.mapOpen.set(false);
     if (this.blankCount() > 0) this.showSubmitModal.set(true);
     else this.submit();
   }

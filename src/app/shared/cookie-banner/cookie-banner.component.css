@@ -5,6 +5,16 @@
   box-shadow: var(--shadow-pop);
   padding: 16px 18px; font-size: 13.5px; color: var(--ink-2);
   padding-bottom: max(16px, env(safe-area-inset-bottom));
+  animation: rise .45s var(--ease) both;
+}
+/* Faixa da marca no topo do cartão. */
+.cookie-card::before {
+  content: ''; position: absolute; left: 18px; right: 18px; top: 0; height: 3px; border-radius: 0 0 3px 3px;
+  background: var(--orange);
+}
+/* Acima da barra de abas inferior, quando ela existe. */
+:host-context(body.with-tabbar) .cookie-card {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px); padding-bottom: 16px;
 }
 .cookie-card:focus { outline: none; }
 .cookie-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -14,7 +24,7 @@
 .cookie-x { width: 30px; height: 30px; margin: -4px -6px -4px 0; }
 
 .cookie-text { line-height: 1.5; }
-.cookie-card a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.cookie-card a { color: var(--brand-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 .cookie-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .cookie-more { margin-left: auto; font-size: 13px; }

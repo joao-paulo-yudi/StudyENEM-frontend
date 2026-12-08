@@ -22,18 +22,24 @@ import { CookieConsentService, LEGAL } from '../../../core/legal/legal';
     </footer>
   `,
   styles: [`
-    .footer { border-top: 1px solid var(--line); margin-top: auto; }
+    .footer { border-top: 1px solid var(--line); margin-top: auto; background: var(--surface); }
     .footer-inner {
-      max-width: var(--content-w); margin: 0 auto; padding: 18px 32px calc(18px + env(safe-area-inset-bottom));
-      display: flex; align-items: center; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap;
+      max-width: var(--content-w); margin: 0 auto; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
       font-size: 12.5px; color: var(--muted);
     }
-    .footer-links { display: flex; gap: 4px 16px; flex-wrap: wrap; }
+    .footer-links { display: flex; justify-content: center; gap: 2px 6px; flex-wrap: wrap; }
     .footer-links a, .footer-links button {
-      color: var(--muted); background: none; border: none; padding: 2px 0; cursor: pointer; font: inherit;
+      color: var(--muted); background: none; border: none; padding: 6px 6px; cursor: pointer; font: inherit;
+      border-radius: 6px; transition: color .15s;
     }
-    .footer-links a:hover, .footer-links button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-    @media (max-width: 860px) { .footer-inner { padding-left: 20px; padding-right: 20px; } }
+    .footer-links a:hover, .footer-links button:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+    /* Com a barra de abas, a área segura já fica abaixo dela. */
+    :host-context(body.with-tabbar) .footer-inner { padding-bottom: 18px; }
+    @media (min-width: 861px) {
+      .footer-inner { flex-direction: row; justify-content: space-between; padding-left: 32px; padding-right: 32px; text-align: left; }
+      .footer-links a, .footer-links button { padding: 2px 6px; }
+    }
   `],
 })
 export class AppFooterComponent {

@@ -4,7 +4,7 @@ import { PerformanceApi } from '../../core/api/performance.api';
 import { SessionService } from '../../core/auth/session.service';
 import { buildEvolutionChart } from '../../core/charts/charts';
 import { AttemptSummaryDto, PerformanceSummaryDto, StudyPlanItemDto } from '../../core/models';
-import { areaColor, areaShort } from '../../core/utils/areas';
+import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
 import { ChartComponent } from '../../shared/chart/chart.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -36,7 +36,10 @@ export class HomeComponent implements OnInit {
   evoChart = computed(() => buildEvolutionChart(this.evoAttempts()));
 
   areaPerf = computed(() => (this.data()?.byArea ?? [])
-    .map(a => ({ ...a, pct: Math.round(a.percentage), short: areaShort(a.areaCode), color: areaColor(a.areaCode) }))
+    .map(a => ({
+      ...a, pct: Math.round(a.percentage), short: areaShort(a.areaCode), color: areaColor(a.areaCode),
+      ink: areaInk(a.areaCode), soft: areaSoft(a.areaCode), icon: areaIcon(a.areaCode),
+    }))
     .sort((x, y) => y.pct - x.pct));
 
   /** Área com menor aproveitamento: vira a sugestão de próximo passo. */
@@ -61,9 +64,17 @@ export class HomeComponent implements OnInit {
   }
 
   readonly areaColor = areaColor;
+  readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
+  readonly areaIcon = areaIcon;
   readonly attemptLabel = attemptLabel;
   readonly scoreColor = scoreColor;
   readonly duration = formatDuration;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }
+  /** Variação com sinal: +5, −3, 0. */
+  signed(value: number) {
+    const rounded = Math.round(value);
+    return rounded > 0 ? `+${formatNumber(rounded)}` : rounded < 0 ? `−${formatNumber(-rounded)}` : '0';
+  }
   fmtDate(iso: string) { return formatDate(iso, 'long'); }
 }

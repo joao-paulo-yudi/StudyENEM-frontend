@@ -1,7 +1,7 @@
 <div class="legal-page" [class.legal-standalone]="!session.isLoggedIn">
   @if (!session.isLoggedIn) {
     <header class="legal-top">
-      <a routerLink="/login" aria-label="estudenem, voltar para o login"><app-logo /></a>
+      <a routerLink="/login" aria-label="EstudEnem, voltar para o login"><app-logo /></a>
       <a routerLink="/login" class="link-arrow legal-back"><app-icon name="arrow-left" [size]="14" /> Voltar para o login</a>
     </header>
   }
