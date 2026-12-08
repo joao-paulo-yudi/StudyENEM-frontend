@@ -1,6 +1,6 @@
 .panel + .panel, .panel + details, details + .foot { margin-top: 14px; }
 
-.attention { border-color: #F6E1C8; background: var(--grad-warm); display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+.attention { border-color: #F3DE9C; background: var(--hl-soft); display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
 .text { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
 .form { display: flex; flex-direction: column; gap: 14px; max-width: 460px; }
 

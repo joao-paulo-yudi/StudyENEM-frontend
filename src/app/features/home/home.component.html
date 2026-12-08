@@ -1,7 +1,5 @@
 <div class="page">
   <header class="hero">
-    <span class="hero-blob hero-blob-a" aria-hidden="true"></span>
-    <span class="hero-blob hero-blob-b" aria-hidden="true"></span>
     <div class="hero-body">
       <p class="hero-eyebrow">Olá, {{ firstName || 'estudante' }}</p>
       <h1 class="hero-title">
@@ -49,21 +47,25 @@
   @if (data(); as d) {
     <section class="stats" aria-label="Resumo">
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="exam" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Simulados feitos</div>
         <div class="stat-value">{{ d.totalAttempts }}</div>
         <div class="stat-note">{{ fmt(d.totalQuestions) }} questões respondidas</div>
       </div>
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="target" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Aproveitamento geral</div>
         <div class="stat-value">{{ overallPct() }}<small>%</small></div>
         <div class="stat-note">{{ fmt(d.totalCorrect) }} acertos</div>
       </div>
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="chart" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Nota TRI estimada</div>
         <div class="stat-value">{{ d.triAverage != null ? fmt(d.triAverage) : '–' }}</div>
         <div class="stat-note">média das áreas, escala do ENEM</div>
       </div>
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="clock" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Tempo em simulados</div>
         <div class="stat-value">{{ studyHours() }}<small>h</small></div>
         <div class="stat-note">
@@ -74,7 +76,7 @@
 
     @if (weakest(); as w) {
       <section class="next" aria-labelledby="next-title" [style.--area]="w.color">
-        <span class="next-icon" aria-hidden="true"><app-icon name="target" [size]="22" [stroke]="2" /></span>
+        <span class="next-icon" aria-hidden="true"><app-icon [name]="w.icon" [size]="22" [stroke]="2" /></span>
         <div class="next-body">
           <p class="next-label">Próximo passo</p>
           <h2 class="next-title" id="next-title">Treinar {{ w.short }}</h2>
@@ -119,7 +121,7 @@
           @for (a of areaPerf(); track a.areaCode) {
             <li class="area">
               <div class="area-head">
-                <span class="area-name"><span class="dot" [style.background]="a.color"></span>{{ a.short }}</span>
+                <span class="area-name"><span class="area-icon" [style.background]="a.soft" [style.color]="a.ink" aria-hidden="true"><app-icon [name]="a.icon" [size]="16" [stroke]="2" /></span>{{ a.short }}</span>
                 <span class="area-pct num">{{ a.pct }}%</span>
               </div>
               <div class="bar"><div class="bar-fill" [style.width.%]="a.pct" [style.background]="a.color"></div></div>
@@ -173,7 +175,7 @@
         <ul class="list">
           @for (p of topPlan(); track p.topicId) {
             <li class="list-row list-static">
-              <span class="dot" [style.background]="areaColor(p.areaCode)" aria-hidden="true"></span>
+              <span class="area-badge area-badge-lg" [style.background]="areaSoft(p.areaCode)" [style.color]="areaInk(p.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(p.areaCode)" [size]="18" [stroke]="2" /></span>
               <span class="list-main">
                 <span class="list-title">{{ p.topic }}</span>
                 <span class="list-sub">{{ p.subject }} · {{ p.reason }}</span>

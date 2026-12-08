@@ -42,7 +42,7 @@
               @for (a of areas; track a.code) {
                 <button type="button" class="area" [attr.aria-pressed]="areaCode() === a.code" (click)="setArea(a.code)"
                         [style.--area]="a.color" [style.--area-soft]="a.soft" [style.--area-ink]="a.ink">
-                  <span class="dot" [style.background]="a.color" aria-hidden="true"></span>
+                  <span class="area-icon" aria-hidden="true"><app-icon [name]="a.icon" [size]="19" [stroke]="2" /></span>
                   {{ a.short }}
                 </button>
               }
@@ -102,7 +102,7 @@
           <div>
             <dt>Área</dt>
             <dd>
-              @if (areaConfig(); as a) { <span class="dot" [style.background]="a.color"></span> {{ a.short }} }
+              @if (areaConfig(); as a) { <span class="area-badge area-badge-sm" [style.background]="a.soft" [style.color]="a.ink" aria-hidden="true"><app-icon [name]="a.icon" [size]="12" [stroke]="2" /></span> {{ a.short }} }
               @else { <span class="muted">escolha uma área</span> }
             </dd>
           </div>

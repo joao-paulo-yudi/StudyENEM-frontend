@@ -6,11 +6,6 @@
   border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
 }
-/* Filete colorido da marca no alto da página. */
-.header::before {
-  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
-  background: linear-gradient(90deg, var(--navy) 0%, var(--orange) 55%, var(--hl) 100%);
-}
 .header-inner {
   max-width: var(--content-w); margin: 0 auto; height: var(--header-h);
   padding: 0 8px 0 16px; display: flex; align-items: center; gap: 10px;
@@ -27,7 +22,7 @@
 }
 .nav-link:hover { background: rgba(15, 27, 61, .06); color: var(--ink); }
 .nav-link-active, .nav-link-active:hover {
-  background: var(--navy); color: #fff; box-shadow: 0 6px 14px -8px rgba(15, 27, 61, .7);
+  background: var(--navy); color: #fff;
 }
 
 .header-end { margin-left: auto; display: flex; align-items: center; gap: 4px; }
@@ -48,9 +43,8 @@
 .account:hover, .account-active { background: rgba(15, 27, 61, .06); color: var(--ink); }
 .avatar {
   width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--hl) 0%, var(--orange) 100%); color: var(--navy);
+  background: var(--hl); color: var(--navy);
   font-size: 12px; font-weight: 800; letter-spacing: .02em;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px rgba(242, 107, 58, .35);
   transition: transform .3s var(--ease-spring);
 }
 .account:hover .avatar { transform: rotate(-8deg) scale(1.06); }

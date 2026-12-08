@@ -22,21 +22,25 @@
     } @else {
       <section class="stats" aria-label="Resumo">
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="exam" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Simulados</div>
           <div class="stat-value">{{ d.totalAttempts }}</div>
           <div class="stat-note">{{ fmt(d.totalQuestions) }} questões respondidas</div>
         </div>
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="target" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Aproveitamento</div>
           <div class="stat-value">{{ overallPct() }}<small>%</small></div>
           <div class="stat-note">{{ fmt(d.totalCorrect) }} acertos no total</div>
         </div>
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="chart" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Nota TRI estimada</div>
           <div class="stat-value">{{ d.triAverage != null ? fmt(d.triAverage) : '–' }}</div>
           <div class="stat-note">média das áreas, escala do ENEM</div>
         </div>
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="clock" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Tempo médio</div>
           <div class="stat-value">{{ duration(d.averageTimePerQuestion) }}</div>
           <div class="stat-note">por questão · {{ duration(d.totalTimeSeconds) }} no total</div>
@@ -108,7 +112,7 @@
             <tbody>
               @for (a of d.byArea; track a.areaCode) {
                 <tr>
-                  <td><span class="area-cell"><span class="dot" [style.background]="areaColor(a.areaCode)"></span>{{ areaShort(a.areaCode) }}</span></td>
+                  <td><span class="area-cell"><span class="area-badge" [style.background]="areaSoft(a.areaCode)" [style.color]="areaInk(a.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(a.areaCode)" [size]="15" [stroke]="2" /></span>{{ areaShort(a.areaCode) }}</span></td>
                   <td class="num" data-label="Acertos">{{ a.correct }}/{{ a.total }}</td>
                   <td data-label="Aproveitamento">
                     <span class="meter">
@@ -150,7 +154,7 @@
               @for (t of topics(); track t.topicId) {
                 <tr>
                   <td><div class="cell-title">{{ t.topic }}</div><div class="cell-sub">{{ t.subject }}</div></td>
-                  <td data-label="Área"><span class="area-cell"><span class="dot" [style.background]="areaColor(t.areaCode)"></span>{{ areaShort(t.areaCode) }}</span></td>
+                  <td data-label="Área"><span class="area-cell"><span class="area-badge" [style.background]="areaSoft(t.areaCode)" [style.color]="areaInk(t.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(t.areaCode)" [size]="15" [stroke]="2" /></span>{{ areaShort(t.areaCode) }}</span></td>
                   <td class="num" data-label="Acertos">{{ t.correct }}/{{ t.total }}</td>
                   <td data-label="Dificuldade">
                     <span class="meter">
@@ -194,7 +198,7 @@
                               [attr.aria-label]="'Ver resultado do simulado de ' + fmtDate(h.date)">{{ fmtDate(h.date) }}</button></td>
                   <td class="cell-title">{{ attemptLabel(h) }}</td>
                   <td class="num" data-label="Questões">{{ h.total }}</td>
-                  <td class="num" data-label="Aproveitamento"><strong [style.color]="scoreColor(h.percentage)">{{ fmt(h.percentage) }}%</strong> <span class="muted">{{ h.correct }}/{{ h.total }}</span></td>
+                  <td class="num" data-label="Aproveitamento"><strong [style.color]="scoreColor(h.percentage)">{{ fmt(h.percentage) }}%</strong><span class="muted pct-sub">{{ h.correct }}/{{ h.total }}</span></td>
                   <td class="num" data-label="Nota TRI">{{ h.triAverage != null ? fmt(h.triAverage) : '–' }}</td>
                   <td class="num" data-label="Tempo">{{ duration(h.timeTakenSeconds) }}</td>
                 </tr>

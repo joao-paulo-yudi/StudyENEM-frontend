@@ -23,20 +23,24 @@
     } @else {
       <section class="stats" aria-label="Resumo do plano">
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="bank" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Conteúdos no plano</div>
           <div class="stat-value">{{ d.totalTopics }}</div>
         </div>
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="flag" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Prioridade alta</div>
           <div class="stat-value">{{ d.highPriority }}</div>
           <div class="stat-note">índice de dificuldade ≥ 0,60</div>
         </div>
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="check" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Prioridade baixa</div>
           <div class="stat-value">{{ d.lowPriority }}</div>
           <div class="stat-note">conteúdos que você já domina</div>
         </div>
         <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="plan" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Estudo na semana</div>
           <div class="stat-value">{{ weekHours() }}<small>h</small></div>
           <div class="stat-note">pelo cronograma sugerido</div>
@@ -74,7 +78,7 @@
                   </div>
                   <p class="item-reason">
                     <span class="item-area" [style.color]="areaInk(item.areaCode)">
-                      <span class="dot" [style.background]="areaColor(item.areaCode)"></span>{{ areaShort(item.areaCode) }}
+                      <span class="area-badge area-badge-sm" [style.background]="areaSoft(item.areaCode)" [style.color]="areaInk(item.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(item.areaCode)" [size]="12" [stroke]="2" /></span>{{ areaShort(item.areaCode) }}
                     </span>
                     · {{ item.subject }} · {{ item.reason }}
                   </p>
