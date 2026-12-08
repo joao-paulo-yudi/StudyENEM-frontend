@@ -62,9 +62,9 @@
           </div>
         </div>
 
-        <ol class="panel panel-flush plan" role="tabpanel">
+        <ol class="panel panel-flush plan fade-in" role="tabpanel">
           @for (item of filtered(); track item.topicId) {
-            <li class="item">
+            <li class="item" [style.--area]="areaColor(item.areaCode)">
               <div class="item-row">
                 <span class="step num" aria-hidden="true">{{ item.step }}</span>
                 <div class="item-main">
@@ -96,7 +96,7 @@
                 </button>
 
                 @if (isExpanded(item)) {
-                  <div class="resources">
+                  <div class="resources fade-in">
                     @for (group of groups(item); track group.kind) {
                       <section class="group">
                         <h4 class="group-title">{{ group.label }}</h4>
@@ -131,17 +131,17 @@
           e sem repetir a mesma área no mesmo dia.
         </p>
 
-        <div class="week" role="tabpanel">
-          @for (day of d.schedule; track day.day) {
-            <section class="day">
+        <div class="week fade-in" role="tabpanel">
+          @for (day of d.schedule; track day.day; let di = $index) {
+            <section class="day" [style.animation-delay.ms]="di * 50">
               <header class="day-head">
                 <h3 class="day-name">{{ day.day }}</h3>
                 <span class="day-total num">{{ duration(day.totalMinutes) }}</span>
               </header>
               <ul class="tasks">
                 @for (task of day.tasks; track $index) {
-                  <li class="task">
-                    <span class="task-bar" [style.background]="task.areaCode ? areaColor(task.areaCode) : 'var(--line-strong)'"></span>
+                  <li class="task" [style.--area]="task.areaCode ? areaColor(task.areaCode) : 'var(--line-strong)'">
+                    <span class="task-bar"></span>
                     <div class="task-body">
                       <div class="task-topic">{{ task.topic }}</div>
                       <div class="task-sub">{{ task.subject }} · {{ duration(task.minutes) }}</div>

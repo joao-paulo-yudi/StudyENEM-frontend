@@ -80,7 +80,7 @@
             <h2 class="panel-title">Evolução por área</h2>
             <p class="panel-sub">Cada linha é uma área; lacunas são simulados que não tinham a área</p>
           </div>
-          <div class="segmented" role="group" aria-label="Métrica do gráfico">
+          <div class="segmented segmented-fill" role="group" aria-label="Métrica do gráfico">
             <button type="button" [attr.aria-pressed]="areaMetric() === 'percentage'" (click)="areaMetric.set('percentage')">Acertos (%)</button>
             <button type="button" [attr.aria-pressed]="areaMetric() === 'tri'" (click)="areaMetric.set('tri')">Nota TRI</button>
           </div>
@@ -101,7 +101,7 @@
           </div>
         </div>
         <div class="panel panel-flush table-scroll">
-          <table class="table">
+          <table class="table table-stack">
             <thead>
               <tr><th scope="col">Área</th><th scope="col" class="num">Acertos</th><th scope="col">Aproveitamento</th><th scope="col" class="num">Nota TRI</th><th scope="col" class="num">Tempo médio</th></tr>
             </thead>
@@ -109,18 +109,18 @@
               @for (a of d.byArea; track a.areaCode) {
                 <tr>
                   <td><span class="area-cell"><span class="dot" [style.background]="areaColor(a.areaCode)"></span>{{ areaShort(a.areaCode) }}</span></td>
-                  <td class="num">{{ a.correct }}/{{ a.total }}</td>
-                  <td>
+                  <td class="num" data-label="Acertos">{{ a.correct }}/{{ a.total }}</td>
+                  <td data-label="Aproveitamento">
                     <span class="meter">
                       <span class="meter-val num">{{ fmt(a.percentage) }}%</span>
                       <span class="bar"><span class="bar-fill" [style.width.%]="a.percentage" [style.background]="areaColor(a.areaCode)"></span></span>
                     </span>
                   </td>
-                  <td class="num">
+                  <td class="num" data-label="Nota TRI">
                     @if (a.tri) { <strong>{{ fmt(a.tri.score) }}</strong> <span class="muted">± {{ fmt(a.tri.standardError) }}</span> }
                     @else { <span class="muted">–</span> }
                   </td>
-                  <td class="num">{{ duration(a.averageTimeSeconds) }}</td>
+                  <td class="num" data-label="Tempo médio">{{ duration(a.averageTimeSeconds) }}</td>
                 </tr>
               }
             </tbody>
@@ -142,7 +142,7 @@
           </div>
         </div>
         <div class="panel panel-flush table-scroll">
-          <table class="table">
+          <table class="table table-stack">
             <thead>
               <tr><th scope="col">Conteúdo</th><th scope="col">Área</th><th scope="col" class="num">Acertos</th><th scope="col">Índice de dificuldade</th><th scope="col" class="num">Tempo médio</th></tr>
             </thead>
@@ -150,15 +150,15 @@
               @for (t of topics(); track t.topicId) {
                 <tr>
                   <td><div class="cell-title">{{ t.topic }}</div><div class="cell-sub">{{ t.subject }}</div></td>
-                  <td><span class="area-cell"><span class="dot" [style.background]="areaColor(t.areaCode)"></span>{{ areaShort(t.areaCode) }}</span></td>
-                  <td class="num">{{ t.correct }}/{{ t.total }}</td>
-                  <td>
+                  <td data-label="Área"><span class="area-cell"><span class="dot" [style.background]="areaColor(t.areaCode)"></span>{{ areaShort(t.areaCode) }}</span></td>
+                  <td class="num" data-label="Acertos">{{ t.correct }}/{{ t.total }}</td>
+                  <td data-label="Dificuldade">
                     <span class="meter">
                       <span class="meter-val num" [style.color]="indexColor(t.difficultyIndex)">{{ fmt(t.difficultyIndex, 2) }}</span>
                       <span class="bar"><span class="bar-fill" [style.width.%]="t.difficultyIndex * 100" [style.background]="indexColor(t.difficultyIndex)"></span></span>
                     </span>
                   </td>
-                  <td class="num">{{ duration(t.averageTimeSeconds) }}</td>
+                  <td class="num" data-label="Tempo médio">{{ duration(t.averageTimeSeconds) }}</td>
                 </tr>
               }
             </tbody>
@@ -182,7 +182,7 @@
           </div>
         </div>
         <div class="panel panel-flush table-scroll">
-          <table class="table">
+          <table class="table table-stack">
             <thead>
               <tr><th scope="col">Data</th><th scope="col">Simulado</th><th scope="col" class="num">Questões</th><th scope="col" class="num">Aproveitamento</th><th scope="col" class="num">Nota TRI</th><th scope="col" class="num">Tempo</th></tr>
             </thead>
@@ -190,13 +190,13 @@
               @for (h of d.history; track h.attemptId) {
                 <!-- A linha inteira abre o resultado com o mouse; pelo teclado, o botão da data faz o mesmo. -->
                 <tr class="clickable" (click)="openResult(h)">
-                  <td><button type="button" class="row-open" (click)="openResult(h); $event.stopPropagation()"
+                  <td data-label="Data"><button type="button" class="row-open" (click)="openResult(h); $event.stopPropagation()"
                               [attr.aria-label]="'Ver resultado do simulado de ' + fmtDate(h.date)">{{ fmtDate(h.date) }}</button></td>
-                  <td>{{ attemptLabel(h) }}</td>
-                  <td class="num">{{ h.total }}</td>
-                  <td class="num"><strong [style.color]="scoreColor(h.percentage)">{{ fmt(h.percentage) }}%</strong> <span class="muted">{{ h.correct }}/{{ h.total }}</span></td>
-                  <td class="num">{{ h.triAverage != null ? fmt(h.triAverage) : '–' }}</td>
-                  <td class="num">{{ duration(h.timeTakenSeconds) }}</td>
+                  <td class="cell-title">{{ attemptLabel(h) }}</td>
+                  <td class="num" data-label="Questões">{{ h.total }}</td>
+                  <td class="num" data-label="Aproveitamento"><strong [style.color]="scoreColor(h.percentage)">{{ fmt(h.percentage) }}%</strong> <span class="muted">{{ h.correct }}/{{ h.total }}</span></td>
+                  <td class="num" data-label="Nota TRI">{{ h.triAverage != null ? fmt(h.triAverage) : '–' }}</td>
+                  <td class="num" data-label="Tempo">{{ duration(h.timeTakenSeconds) }}</td>
                 </tr>
               }
             </tbody>

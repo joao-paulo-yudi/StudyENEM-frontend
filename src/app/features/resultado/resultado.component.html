@@ -12,10 +12,23 @@
   @if (result(); as r) {
     <a class="back link-arrow" routerLink="/desempenho"><app-icon name="arrow-left" [size]="14" /> Histórico</a>
 
-    <header class="page-head">
-      <div>
-        <h1 class="page-title">{{ label() }}</h1>
-        <p class="page-sub">Finalizado em {{ fmtDate(r.finishedAt) }} · {{ r.totalQuestions }} questões</p>
+    <header class="result-hero">
+      <span class="result-blob" aria-hidden="true"></span>
+      <div class="result-text">
+        <p class="result-eyebrow">Resultado</p>
+        <h1 class="result-title">{{ label() }}</h1>
+        <p class="result-sub">Finalizado em {{ fmtDate(r.finishedAt) }} · {{ r.totalQuestions }} questões</p>
+      </div>
+      <div class="ring" [style.--pct]="r.percentage" [style.--ring]="ringColor(r.percentage)" role="img"
+           [attr.aria-label]="'Aproveitamento de ' + fmt(r.percentage) + '%'">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="52" />
+          <circle class="ring-value" cx="60" cy="60" r="52" pathLength="100" />
+        </svg>
+        <span class="ring-center" aria-hidden="true">
+          <span class="ring-pct num">{{ fmt(r.percentage) }}%</span>
+          <span class="ring-frac num">{{ r.correctAnswers }}/{{ r.totalQuestions }}</span>
+        </span>
       </div>
     </header>
 
@@ -56,7 +69,7 @@
 
     <!-- Por área -->
     @if (tab() === 'areas') {
-      <div id="tab-areas" role="tabpanel" class="panel panel-flush">
+      <div id="tab-areas" role="tabpanel" class="panel panel-flush fade-in">
         @for (a of r.byArea; track a.areaCode) {
           <div class="row-item">
             <div class="row-head">
@@ -89,8 +102,8 @@
 
     <!-- Por conteúdo -->
     @if (tab() === 'conteudos') {
-      <div id="tab-conteudos" role="tabpanel" class="panel panel-flush table-scroll">
-        <table class="table">
+      <div id="tab-conteudos" role="tabpanel" class="panel panel-flush table-scroll fade-in">
+        <table class="table table-stack">
           <thead>
             <tr><th>Conteúdo</th><th>Área</th><th class="num">Acertos</th><th class="num">Aproveitamento</th></tr>
           </thead>
@@ -98,9 +111,9 @@
             @for (t of r.byTopic; track t.topicId) {
               <tr>
                 <td><div class="cell-title">{{ t.topic }}</div><div class="cell-sub">{{ t.subject }}</div></td>
-                <td><span class="area-cell"><span class="dot" [style.background]="areaColor(t.areaCode)"></span>{{ areaShort(t.areaCode) }}</span></td>
-                <td class="num">{{ t.correct }}/{{ t.total }}</td>
-                <td class="num"><strong [style.color]="scoreColor(t.percentage)">{{ fmt(t.percentage) }}%</strong></td>
+                <td data-label="Área"><span class="area-cell"><span class="dot" [style.background]="areaColor(t.areaCode)"></span>{{ areaShort(t.areaCode) }}</span></td>
+                <td class="num" data-label="Acertos">{{ t.correct }}/{{ t.total }}</td>
+                <td class="num" data-label="Aproveitamento"><strong [style.color]="scoreColor(t.percentage)">{{ fmt(t.percentage) }}%</strong></td>
               </tr>
             }
           </tbody>
@@ -110,15 +123,15 @@
 
     <!-- Gabarito -->
     @if (tab() === 'gabarito') {
-      <div id="tab-gabarito" role="tabpanel" class="panel panel-flush table-scroll">
-        <table class="table">
+      <div id="tab-gabarito" role="tabpanel" class="panel panel-flush table-scroll fade-in">
+        <table class="table table-stack table-stack-2">
           <thead>
             <tr><th class="num">#</th><th>Conteúdo</th><th>Sua resposta</th><th>Gabarito</th><th class="num">Tempo</th></tr>
           </thead>
           <tbody>
             @for (ans of r.answers; track ans.questionId) {
               <tr>
-                <td class="num">{{ ans.order }}</td>
+                <td class="num order-cell" data-label="Nº">{{ ans.order }}</td>
                 <td>
                   <div class="cell-title">{{ ans.topic }}</div>
                   <div class="cell-sub">
@@ -126,7 +139,7 @@
                     {{ areaShort(ans.areaCode) }} · ENEM {{ ans.year }}, questão {{ ans.number }}
                   </div>
                 </td>
-                <td>
+                <td data-label="Marcada">
                   @switch (status(ans)) {
                     @case ('certa') { <span class="mark mark-ok"><app-icon name="check" [size]="14" [stroke]="2.4" /> {{ ans.selectedOption }}</span> }
                     @case ('errada') { <span class="mark mark-bad"><app-icon name="x" [size]="14" [stroke]="2.4" /> {{ ans.selectedOption }}</span> }
@@ -134,11 +147,11 @@
                     @case ('anulada') { <span class="mark"><app-icon name="minus" [size]="14" [stroke]="2.4" /> {{ ans.selectedOption ?? '–' }}</span> }
                   }
                 </td>
-                <td>
+                <td data-label="Gabarito">
                   @if (ans.correctOption) { <strong>{{ ans.correctOption }}</strong> }
                   @else { <span class="muted">Anulada pelo INEP</span> }
                 </td>
-                <td class="num">{{ ans.timeSpentSeconds ? duration(ans.timeSpentSeconds) : '–' }}</td>
+                <td class="num" data-label="Tempo">{{ ans.timeSpentSeconds ? duration(ans.timeSpentSeconds) : '–' }}</td>
               </tr>
             }
           </tbody>
@@ -148,7 +161,7 @@
 
     <!-- O que revisar -->
     @if (tab() === 'sugestoes') {
-      <div id="tab-sugestoes" role="tabpanel" class="panel panel-flush">
+      <div id="tab-sugestoes" role="tabpanel" class="panel panel-flush fade-in">
         @for (t of suggestions(); track t.topicId) {
           <div class="row-item row-inline">
             <span class="dot" [style.background]="areaColor(t.areaCode)" aria-hidden="true"></span>

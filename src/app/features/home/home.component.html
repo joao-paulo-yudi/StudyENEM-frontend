@@ -1,11 +1,17 @@
 <div class="page">
-  <header class="page-head">
-    <div>
-      <h1 class="page-title">Olá, {{ firstName || 'estudante' }}</h1>
-      <p class="page-sub">
+  <header class="hero">
+    <span class="hero-blob hero-blob-a" aria-hidden="true"></span>
+    <span class="hero-blob hero-blob-b" aria-hidden="true"></span>
+    <div class="hero-body">
+      <p class="hero-eyebrow">Olá, {{ firstName || 'estudante' }}</p>
+      <h1 class="hero-title">
+        @if (!data() || data()!.totalAttempts === 0) { Vamos começar pelo primeiro simulado? }
+        @else { Seu painel de estudos }
+      </h1>
+      <p class="hero-sub">
         @if (loadError()) { Não foi possível carregar seu desempenho agora. }
         @else if (!data()) { Carregando seu desempenho… }
-        @else if (data()!.totalAttempts === 0) { Comece por um simulado: é a partir das suas respostas que o painel e o plano de estudos são montados. }
+        @else if (data()!.totalAttempts === 0) { É a partir das suas respostas que o painel e o plano de estudos são montados. }
         @else if (comparison()) {
           @if (comparison()!.percentageDelta > 0) {
             No último simulado você subiu de {{ fmt(comparison()!.previousPercentage) }}% para {{ fmt(comparison()!.currentPercentage) }}% de acertos.
@@ -17,8 +23,24 @@
         }
         @else { Você fez seu primeiro simulado. O próximo já mostra a comparação. }
       </p>
+
+      <!-- Variação em relação ao simulado anterior, em destaque (achado PU1 da avaliação heurística). -->
+      @if (comparison(); as c) {
+        <ul class="deltas" aria-label="Variação em relação ao simulado anterior">
+          <li class="delta" [class.delta-up]="c.percentageDelta > 0" [class.delta-down]="c.percentageDelta < 0">
+            <app-icon [name]="c.percentageDelta < 0 ? 'trend-down' : 'trend-up'" [size]="16" [stroke]="2.2" />
+            Acertos <strong class="num">{{ signed(c.percentageDelta) }} p.p.</strong>
+          </li>
+          @if (c.triAverageDelta != null) {
+            <li class="delta" [class.delta-up]="c.triAverageDelta > 0" [class.delta-down]="c.triAverageDelta < 0">
+              <app-icon [name]="c.triAverageDelta < 0 ? 'trend-down' : 'trend-up'" [size]="16" [stroke]="2.2" />
+              Nota TRI <strong class="num">{{ signed(c.triAverageDelta) }}</strong>
+            </li>
+          }
+        </ul>
+      }
     </div>
-    <a class="btn btn-primary btn-lg" routerLink="/simulado">
+    <a class="btn btn-primary btn-lg hero-cta" routerLink="/simulado">
       Novo simulado
       <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
     </a>
@@ -51,8 +73,8 @@
     </section>
 
     @if (weakest(); as w) {
-      <section class="next" aria-labelledby="next-title">
-        <span class="next-swatch" [style.background]="w.color" aria-hidden="true"></span>
+      <section class="next" aria-labelledby="next-title" [style.--area]="w.color">
+        <span class="next-icon" aria-hidden="true"><app-icon name="target" [size]="22" [stroke]="2" /></span>
         <div class="next-body">
           <p class="next-label">Próximo passo</p>
           <h2 class="next-title" id="next-title">Treinar {{ w.short }}</h2>
@@ -61,7 +83,7 @@
             ({{ w.correct }} de {{ w.total }}){{ w.tri ? ', nota TRI ' + fmt(w.tri.score) : '' }}.
           </p>
         </div>
-        <button class="btn btn-secondary" (click)="trainArea(w.areaCode)">Fazer simulado da área</button>
+        <button class="btn btn-dark" (click)="trainArea(w.areaCode)">Fazer simulado da área <app-icon name="arrow-right" [size]="16" [stroke]="2.2" /></button>
       </section>
     }
 

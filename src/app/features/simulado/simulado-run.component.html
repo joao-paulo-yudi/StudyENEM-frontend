@@ -32,8 +32,9 @@
 
   <div class="body">
     <div class="main">
-      @if (currentQ(); as q) {
-        <article class="question" [attr.aria-label]="'Questão ' + (current() + 1)">
+      <!-- A lista de um item recria o cartão a cada questão, o que reinicia a animação de entrada. -->
+      @for (q of currentQ() ? [currentQ()!] : []; track q.id) {
+        <article class="question" [class.from-prev]="direction() === 'prev'" [attr.aria-label]="'Questão ' + (current() + 1)">
           <div class="q-meta">
             <span class="q-num">Questão {{ current() + 1 }}</span>
             <span class="tag" [style.background]="areaSoft(q.areaCode)" [style.color]="areaInk(q.areaCode)">{{ areaShort(q.areaCode) }}</span>
@@ -59,16 +60,22 @@
       }
 
       <nav class="q-nav" aria-label="Navegação entre questões">
-        <button class="btn btn-secondary" [disabled]="current() === 0" (click)="prev()">
-          <app-icon name="arrow-left" [size]="16" [stroke]="2.2" /> Anterior
+        <button class="btn btn-secondary q-prev" [disabled]="current() === 0" (click)="prev()">
+          <app-icon name="arrow-left" [size]="16" [stroke]="2.2" /> <span class="q-nav-label">Anterior</span>
+        </button>
+        <button #mapButton type="button" class="btn btn-ghost q-map" (click)="openMap()"
+                aria-controls="question-map" [attr.aria-expanded]="mapOpen()">
+          <app-icon name="grid" [size]="17" />
+          <span class="num"><strong>{{ answeredCount() }}</strong>/{{ total() }}</span>
+          <span class="sr-only">respondidas: abrir o mapa das questões</span>
         </button>
         @if (current() < total() - 1) {
-          <button class="btn btn-primary" (click)="next()">
+          <button class="btn btn-primary q-next" (click)="next()">
             Próxima <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
           </button>
         } @else {
-          <button class="btn btn-primary" (click)="requestSubmit()" [disabled]="submitting()">
-            {{ submitting() ? 'Enviando…' : 'Finalizar simulado' }}
+          <button class="btn btn-primary q-next" (click)="requestSubmit()" [disabled]="submitting()">
+            {{ submitting() ? 'Enviando…' : 'Finalizar' }}<span class="q-nav-label">&nbsp;simulado</span>
           </button>
         }
       </nav>
@@ -77,13 +84,21 @@
       }
     </div>
 
-    <!-- Mapa das questões -->
-    <aside class="side" aria-label="Mapa das questões">
+    <!-- Mapa das questões: coluna fixa em telas largas, painel inferior no celular. -->
+    @if (mapOpen()) {
+      <div class="sheet-scrim" (click)="closeMap()" aria-hidden="true"></div>
+    }
+    <aside id="question-map" class="side" [class.side-open]="mapOpen()" aria-label="Mapa das questões">
       <div class="panel side-panel">
+        <span class="sheet-handle" aria-hidden="true"></span>
         <div class="side-head">
           <h2 class="panel-title">Questões</h2>
           <span class="side-count num">{{ answeredCount() }}/{{ total() }} respondidas</span>
+          <button #mapClose type="button" class="icon-btn side-close" (click)="closeMap()" aria-label="Fechar o mapa das questões">
+            <app-icon name="x" [size]="18" />
+          </button>
         </div>
+        <div class="side-progress bar" aria-hidden="true"><div class="bar-fill" [style.width.%]="progressPct()"></div></div>
         <div class="grid">
           @for (q of questions(); track q.id; let i = $index) {
             <button class="cell num"
@@ -96,6 +111,7 @@
         </div>
         <div class="legend" aria-hidden="true">
           <span><span class="legend-box legend-answered"></span>Respondida</span>
+          <span><span class="legend-box legend-current"></span>Atual</span>
           <span><span class="legend-box"></span>Em branco</span>
         </div>
         <div class="side-time">

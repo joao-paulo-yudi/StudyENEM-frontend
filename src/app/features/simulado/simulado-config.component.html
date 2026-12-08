@@ -13,10 +13,12 @@
         <h2 class="setting-label" id="lbl-mode">Tipo de simulado</h2>
         <div class="choices" role="group" aria-labelledby="lbl-mode">
           <button type="button" class="choice" [attr.aria-pressed]="mode() === 'geral'" (click)="setMode('geral')">
+            <span class="choice-icon" aria-hidden="true"><app-icon name="grid" [size]="19" /></span>
             <span class="choice-title">Geral</span>
             <span class="choice-desc">Todas as áreas, na ordem e no formato da prova</span>
           </button>
           <button type="button" class="choice" [attr.aria-pressed]="mode() === 'foco'" (click)="setMode('foco')">
+            <span class="choice-icon" aria-hidden="true"><app-icon name="target" [size]="19" /></span>
             <span class="choice-title">Focado</span>
             <span class="choice-desc">Uma área do conhecimento ou um conteúdo</span>
           </button>
@@ -38,7 +40,8 @@
             <h2 class="setting-label" id="lbl-area">Área do conhecimento</h2>
             <div class="areas" role="group" aria-labelledby="lbl-area">
               @for (a of areas; track a.code) {
-                <button type="button" class="area" [attr.aria-pressed]="areaCode() === a.code" (click)="setArea(a.code)">
+                <button type="button" class="area" [attr.aria-pressed]="areaCode() === a.code" (click)="setArea(a.code)"
+                        [style.--area]="a.color" [style.--area-soft]="a.soft" [style.--area-ink]="a.ink">
                   <span class="dot" [style.background]="a.color" aria-hidden="true"></span>
                   {{ a.short }}
                 </button>
@@ -51,7 +54,7 @@
       <!-- Quantidade -->
       <section class="setting" aria-labelledby="lbl-count">
         <h2 class="setting-label" id="lbl-count">Número de questões</h2>
-        <div class="segmented" role="group" aria-labelledby="lbl-count">
+        <div class="segmented segmented-fill" role="group" aria-labelledby="lbl-count">
           @for (n of countOptions(); track n) {
             <button type="button" class="num" [attr.aria-pressed]="count() === n" (click)="count.set(n)">{{ n }}</button>
           }
@@ -66,7 +69,7 @@
       @if (showLanguage()) {
         <section class="setting" aria-labelledby="lbl-lang">
           <h2 class="setting-label" id="lbl-lang">Língua estrangeira</h2>
-          <div class="segmented" role="group" aria-labelledby="lbl-lang">
+          <div class="segmented segmented-fill" role="group" aria-labelledby="lbl-lang">
             @for (l of languages; track l.id) {
               <button type="button" [attr.aria-pressed]="language() === l.id" (click)="language.set(l.id)">{{ l.label }}</button>
             }
@@ -78,7 +81,8 @@
       <!-- Cronômetro -->
       <section class="setting setting-inline">
         <label class="timer" for="timer">
-          <span>
+          <span class="timer-icon" aria-hidden="true"><app-icon name="timer" [size]="19" /></span>
+          <span class="timer-text">
             <span class="setting-label">Cronômetro</span>
             <span class="setting-hint">3 minutos por questão ({{ timeLimit() }}), com aviso quando o tempo estiver acabando.</span>
           </span>
