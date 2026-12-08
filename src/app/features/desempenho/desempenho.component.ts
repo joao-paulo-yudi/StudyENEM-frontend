@@ -3,14 +3,15 @@ import { Router, RouterLink } from '@angular/router';
 import { PerformanceApi } from '../../core/api/performance.api';
 import { EvolutionMetric, buildAreaEvolutionChart, buildAreaRadarChart, buildEvolutionChart } from '../../core/charts/charts';
 import { AttemptSummaryDto, PerformanceSummaryDto, TopicPerformanceDto } from '../../core/models';
-import { areaColor, areaShort } from '../../core/utils/areas';
+import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
+import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { ChartComponent } from '../../shared/chart/chart.component';
 
 @Component({
   selector: 'app-desempenho',
   standalone: true,
-  imports: [RouterLink, ChartComponent],
+  imports: [RouterLink, ChartComponent, IconComponent],
   templateUrl: './desempenho.component.html',
   styleUrl: './desempenho.component.css',
 })
@@ -50,6 +51,9 @@ export class DesempenhoComponent implements OnInit {
 
   readonly areaShort = areaShort;
   readonly areaColor = areaColor;
+  readonly areaSoft = areaSoft;
+  readonly areaInk = areaInk;
+  readonly areaIcon = areaIcon;
   readonly attemptLabel = attemptLabel;
   readonly scoreColor = scoreColor;
   readonly duration = formatDuration;

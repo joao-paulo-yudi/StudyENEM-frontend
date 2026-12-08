@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AttemptsApi } from '../../core/api/attempts.api';
 import { AnswerResultDto, AttemptResultDto, TopicResultDto } from '../../core/models';
-import { areaColor, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
+import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
@@ -70,6 +70,7 @@ export class ResultadoComponent implements OnInit {
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
   readonly areaInk = areaInk;
+  readonly areaIcon = areaIcon;
   readonly scoreColor = scoreColor;
   readonly duration = formatDuration;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }

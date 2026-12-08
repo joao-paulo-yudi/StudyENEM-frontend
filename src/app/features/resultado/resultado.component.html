@@ -13,7 +13,6 @@
     <a class="back link-arrow" routerLink="/desempenho"><app-icon name="arrow-left" [size]="14" /> Histórico</a>
 
     <header class="result-hero">
-      <span class="result-blob" aria-hidden="true"></span>
       <div class="result-text">
         <p class="result-eyebrow">Resultado</p>
         <h1 class="result-title">{{ label() }}</h1>
@@ -34,21 +33,25 @@
 
     <section class="stats" aria-label="Placar">
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="target" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Aproveitamento</div>
         <div class="stat-value" [style.color]="scoreColor(r.percentage)">{{ fmt(r.percentage) }}<small>%</small></div>
         <div class="stat-note">{{ r.correctAnswers }} de {{ r.totalQuestions }} certas</div>
       </div>
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="x" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Erros</div>
         <div class="stat-value">{{ wrong() }}</div>
         <div class="stat-note">{{ blank() ? blank() + ' em branco' : 'nenhuma em branco' }}</div>
       </div>
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="chart" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Nota TRI{{ r.byArea.length > 1 ? ' média' : '' }}</div>
         <div class="stat-value">{{ r.triAverage != null ? fmt(r.triAverage) : '–' }}</div>
         <div class="stat-note">estimada, escala do ENEM</div>
       </div>
       <div class="stat">
+        <span class="stat-icon" aria-hidden="true"><app-icon name="clock" [size]="18" [stroke]="2" /></span>
         <div class="stat-label">Tempo</div>
         <div class="stat-value">{{ duration(r.timeTakenSeconds) }}</div>
         <div class="stat-note">
@@ -73,7 +76,7 @@
         @for (a of r.byArea; track a.areaCode) {
           <div class="row-item">
             <div class="row-head">
-              <span class="row-name"><span class="dot" [style.background]="areaColor(a.areaCode)"></span>{{ areaShort(a.areaCode) }}</span>
+              <span class="row-name"><span class="area-icon" [style.background]="areaSoft(a.areaCode)" [style.color]="areaInk(a.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(a.areaCode)" [size]="16" [stroke]="2" /></span>{{ areaShort(a.areaCode) }}</span>
               <span class="row-score num">
                 <strong [style.color]="scoreColor(a.percentage)">{{ fmt(a.percentage) }}%</strong>
                 <span class="muted">{{ a.correct }}/{{ a.total }}</span>
@@ -111,7 +114,7 @@
             @for (t of r.byTopic; track t.topicId) {
               <tr>
                 <td><div class="cell-title">{{ t.topic }}</div><div class="cell-sub">{{ t.subject }}</div></td>
-                <td data-label="Área"><span class="area-cell"><span class="dot" [style.background]="areaColor(t.areaCode)"></span>{{ areaShort(t.areaCode) }}</span></td>
+                <td data-label="Área"><span class="area-cell"><span class="area-badge" [style.background]="areaSoft(t.areaCode)" [style.color]="areaInk(t.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(t.areaCode)" [size]="15" [stroke]="2" /></span>{{ areaShort(t.areaCode) }}</span></td>
                 <td class="num" data-label="Acertos">{{ t.correct }}/{{ t.total }}</td>
                 <td class="num" data-label="Aproveitamento"><strong [style.color]="scoreColor(t.percentage)">{{ fmt(t.percentage) }}%</strong></td>
               </tr>
@@ -135,7 +138,7 @@
                 <td>
                   <div class="cell-title">{{ ans.topic }}</div>
                   <div class="cell-sub">
-                    <span class="dot" [style.background]="areaColor(ans.areaCode)"></span>
+                    <span class="area-badge area-badge-sm" [style.background]="areaSoft(ans.areaCode)" [style.color]="areaInk(ans.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(ans.areaCode)" [size]="12" [stroke]="2" /></span>
                     {{ areaShort(ans.areaCode) }} · ENEM {{ ans.year }}, questão {{ ans.number }}
                   </div>
                 </td>
@@ -164,7 +167,7 @@
       <div id="tab-sugestoes" role="tabpanel" class="panel panel-flush fade-in">
         @for (t of suggestions(); track t.topicId) {
           <div class="row-item row-inline">
-            <span class="dot" [style.background]="areaColor(t.areaCode)" aria-hidden="true"></span>
+            <span class="area-badge area-badge-lg" [style.background]="areaSoft(t.areaCode)" [style.color]="areaInk(t.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(t.areaCode)" [size]="18" [stroke]="2" /></span>
             <div class="row-text">
               <div class="cell-title">{{ t.topic }}</div>
               <div class="cell-sub">{{ t.wrong }} {{ t.wrong === 1 ? 'erro' : 'erros' }} em {{ t.total }} · {{ t.subject }}</div>

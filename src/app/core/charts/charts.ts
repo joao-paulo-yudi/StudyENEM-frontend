@@ -1,4 +1,4 @@
-import { ChartData, ChartOptions, ScriptableContext } from 'chart.js';
+import { ChartData, ChartOptions } from 'chart.js';
 import { AreaPerformanceDto, AttemptSummaryDto } from '../models';
 import { AREA_LIST } from '../utils/areas';
 import { attemptLabel } from '../utils/format';
@@ -14,15 +14,8 @@ const FONT = { family: 'Inter Variable, Inter, system-ui, sans-serif', size: 11 
 /** Entrada dos gráficos: a linha cresce a partir da base. */
 const ANIMATION = { duration: 900, easing: 'easeOutQuart' } as const;
 
-/** Preenchimento em degradê laranja sob a linha, do alto da área do gráfico até a base. */
-function orangeFill(context: ScriptableContext<'line'> | ScriptableContext<'radar'>): CanvasGradient | string {
-  const { ctx, chartArea } = context.chart;
-  if (!chartArea) return 'rgba(242, 107, 58, 0.15)';
-  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-  gradient.addColorStop(0, 'rgba(242, 107, 58, 0.32)');
-  gradient.addColorStop(1, 'rgba(242, 107, 58, 0.02)');
-  return gradient;
-}
+/** Preenchimento liso e translúcido sob a linha. */
+const ORANGE_FILL = 'rgba(242, 107, 58, 0.12)';
 
 export type EvolutionMetric = 'percentage' | 'tri';
 
@@ -59,7 +52,7 @@ export function buildEvolutionChart(attempts: AttemptSummaryDto[]): {
       label: 'Aproveitamento',
       data: attempts.map(a => Math.round(a.percentage)),
       borderColor: ORANGE,
-      backgroundColor: orangeFill,
+      backgroundColor: ORANGE_FILL,
       fill: true,
       // Monotônica: a curva nunca passa acima ou abaixo dos valores reais (nada de "-5%").
       cubicInterpolationMode: 'monotone',

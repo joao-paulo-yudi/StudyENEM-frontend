@@ -3,15 +3,8 @@
 
 /* ── Abertura com o anel de aproveitamento ────────────────── */
 .result-hero {
-  position: relative; overflow: hidden; isolation: isolate;
   display: flex; align-items: center; gap: 16px; margin-bottom: 16px;
-  padding: 20px; border-radius: 24px; background: var(--grad-navy); color: #fff;
-  box-shadow: 0 20px 40px -24px rgba(15, 27, 61, .7);
-}
-.result-blob {
-  position: absolute; z-index: -1; right: -80px; top: -90px; width: 240px; height: 240px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 107, 58, .5) 0%, rgba(242, 107, 58, 0) 70%);
-  animation: float 15s ease-in-out infinite;
+  padding: 20px; border-radius: 24px; background: var(--navy); color: #fff;
 }
 .result-text { flex: 1; min-width: 0; }
 .result-eyebrow { font-size: 12.5px; font-weight: 700; color: var(--hl); text-transform: uppercase; letter-spacing: .07em; }
@@ -27,7 +20,6 @@
   stroke: var(--ring); stroke-linecap: round;
   stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--pct));
   animation: ring-fill 1.3s var(--ease) .2s both;
-  filter: drop-shadow(0 0 6px var(--ring));
 }
 .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .ring-pct { font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1; animation: pop .5s var(--ease-spring) .6s both; }
@@ -37,14 +29,14 @@
 .row-item { padding: 16px 18px; }
 .row-item + .row-item { border-top: 1px solid #EEF0F5; }
 .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-.row-name { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 700; }
+.row-name { display: inline-flex; align-items: center; gap: 10px; font-size: 14.5px; font-weight: 700; }
+.area-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; flex-shrink: 0; }
 .row-score { display: inline-flex; gap: 8px; align-items: baseline; font-size: 13px; }
 .row-score strong { font-size: 16px; font-weight: 800; }
 .row-item .bar { height: 10px; }
 .row-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
 
-.row-inline { display: flex; align-items: center; gap: 14px; transition: background-color .15s; }
-.row-inline:hover { background: #FFF8F4; }
+.row-inline { display: flex; align-items: center; gap: 14px; }
 .row-text { flex: 1; min-width: 0; }
 
 .cell-title { font-weight: 650; color: var(--ink); }
