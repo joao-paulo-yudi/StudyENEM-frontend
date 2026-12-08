@@ -15,7 +15,7 @@ export const emptyConsent = (): ConsentState => ({ age: null, guardian: false, t
 /** Mensagem para o usuário quando o aceite ainda não está completo; null se estiver. Espelha LegalTerms.Validate no backend. */
 export function consentError(s: ConsentState): string | null {
   if (s.age === null) return 'Informe sua faixa etária.';
-  if (s.age === 'crianca') return `O estudenem não pode ser usado por menores de ${LEGAL.minAge} anos.`;
+  if (s.age === 'crianca') return `O EstudEnem não pode ser usado por menores de ${LEGAL.minAge} anos.`;
   if (s.age === 'adolescente' && !s.guardian) return 'Para menores de 18 anos, é preciso a autorização de um responsável.';
   if (!s.terms) return 'Para continuar, aceite os Termos de Uso e a Política de Privacidade.';
   return null;
@@ -57,7 +57,7 @@ export function toConsentDto(s: ConsentState): ConsentDto {
 
       @if (state.age === 'crianca') {
         <p class="consent-note" role="status">
-          O estudenem é destinado a estudantes a partir de {{ LEGAL.minAge }} anos, por isso não é possível criar a conta.
+          O EstudEnem é destinado a estudantes a partir de {{ LEGAL.minAge }} anos, por isso não é possível criar a conta.
           Nenhum dado foi enviado.
         </p>
       }

@@ -3,7 +3,7 @@
 export interface AuthUserDto { id: number; name: string; email: string; consentRequired?: boolean; }
 export interface AuthResponseDto { token: string; expiresAt: string; user: AuthUserDto; }
 export interface LoginDto { identifier: string; password: string; }
-/** Faixa etária declarada: o estudenem não guarda data de nascimento (minimização, LGPD art. 6º, III). */
+/** Faixa etária declarada: o EstudEnem não guarda data de nascimento (minimização, LGPD art. 6º, III). */
 export type AgeGroup = 'adulto' | 'adolescente';
 /** Aceite dos Termos de Uso e da Política de Privacidade (LGPD art. 7º, I e art. 14). */
 export interface ConsentDto { acceptedTerms: boolean; ageGroup: AgeGroup | null; guardianConsent: boolean; }
