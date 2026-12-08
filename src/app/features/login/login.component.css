@@ -1,40 +1,52 @@
+/*
+ * Login: fundo marinho liso e um único cartão.
+ * No celular o cartão é uma folha que sobe da borda inferior; em telas largas fica centralizado.
+ */
 .login {
   min-height: 100vh; min-height: 100dvh;
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex; flex-direction: column;
+  background: var(--navy); color: #fff;
 }
 
-/* ── Apresentação ─────────────────────────────────────────── */
-.intro {
-  display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
-  padding: 40px 56px; border-right: 1px solid var(--line);
+/* ── Marca ────────────────────────────────────────────────── */
+.brand {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: calc(28px + env(safe-area-inset-top)) 24px 26px;
 }
-.intro-body { max-width: 480px; }
-.intro-title { font-size: 38px; font-weight: 700; letter-spacing: -.035em; line-height: 1.12; }
-.intro-title mark { background: none; color: inherit; box-shadow: inset 0 -.32em 0 var(--hl); padding: 0 2px; }
+.tagline { max-width: 400px; font-size: 15px; line-height: 1.5; color: rgba(255, 255, 255, .82); }
 
-.intro-steps { list-style: none; margin-top: 36px; display: flex; flex-direction: column; gap: 20px; }
-.intro-steps li { display: flex; gap: 14px; font-size: 15px; color: var(--ink-2); line-height: 1.5; }
-.intro-steps strong { color: var(--ink); }
-.step-num {
-  width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; margin-top: -1px;
-  display: grid; place-items: center; border: 1px solid var(--line-strong);
-  font-size: 12.5px; font-weight: 650; color: var(--ink); background: var(--surface);
+/* ── Cartão ───────────────────────────────────────────────── */
+.card {
+  flex: 1; display: flex; flex-direction: column; gap: 22px;
+  padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  background: var(--surface); color: var(--ink);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -18px 40px -20px rgba(0, 0, 0, .45);
 }
-.intro-foot { font-size: 12.5px; color: var(--muted); }
 
-/* ── Formulário ───────────────────────────────────────────── */
-.pane {
-  display: flex; align-items: center; justify-content: center;
-  padding: 40px 24px; background: var(--surface);
+/* Seletor Entrar / Criar conta com a pílula deslizando entre as opções. */
+.mode-switch {
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px;
+  background: #EDEFF5; border-radius: 14px;
 }
-.pane-inner { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 28px; }
-.pane-logo { display: none; }
+.mode-switch::before {
+  content: ''; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+  border-radius: 11px; background: var(--surface); box-shadow: 0 2px 8px rgba(15, 27, 61, .12);
+  transition: transform .4s var(--ease-spring);
+}
+.mode-switch-signup::before { transform: translateX(100%); }
+.mode-switch button {
+  position: relative; height: 42px; border: none; background: none; cursor: pointer; border-radius: 11px;
+  font-size: 14.5px; font-weight: 650; color: var(--muted); transition: color .2s;
+}
+.mode-switch button[aria-pressed="true"] { color: var(--ink); }
 
 .form { display: flex; flex-direction: column; gap: 18px; }
-.form-title { font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
-.form-sub { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.title { font-size: 24px; font-weight: 800; letter-spacing: -.035em; }
+.sub { margin-top: 6px; font-size: 14.5px; color: var(--muted); }
 
 .social { display: flex; flex-direction: column; gap: 10px; }
+.social-btn { font-weight: 650; }
 .google-button { min-height: 44px; display: flex; justify-content: center; }
 .google-button:empty { display: none; }
 .social-note { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
@@ -42,28 +54,45 @@
 .divider { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--muted); }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
+/* Campos com ícone à esquerda */
 .fields { display: flex; flex-direction: column; gap: 14px; }
-.input { height: 44px; }
-.password { position: relative; display: block; }
-.password .input { padding-right: 46px; }
-.password-toggle { position: absolute; right: 4px; top: 4px; color: var(--muted); }
+.control { position: relative; display: block; }
+.control .input { height: 50px; padding-left: 44px; border-radius: 14px; background: var(--surface-2); }
+.control .input:focus { background: var(--surface); }
+.control-icon {
+  position: absolute; left: 14px; top: 16px; color: var(--subtle); pointer-events: none;
+  transition: color .2s;
+}
+.control:focus-within .control-icon { color: var(--orange); }
+.input-pw { padding-right: 50px; }
+.password-toggle { position: absolute; right: 5px; top: 5px; color: var(--muted); }
 
-.consent-box { padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+/* Campos que entram ao passar para "Criar conta" */
+.field-enter { animation: rise .4s var(--ease) both; }
 
-.switch-mode { font-size: 13.5px; color: var(--muted); text-align: center; }
+.consent-box { padding: 16px; border-radius: 14px; background: var(--hl-soft); border: 1px solid #F3DE9C; }
 
-.legal { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; }
-.legal a { color: var(--muted); }
-.legal a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-
-@media (max-width: 1100px) {
-  .intro { padding: 36px 40px; }
-  .intro-title { font-size: 32px; }
+.submit { margin-top: 4px; }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .4); border-top-color: #fff;
+  animation: spin .7s linear infinite;
 }
 
-@media (max-width: 860px) {
-  .login { grid-template-columns: 1fr; }
-  .intro { display: none; }
-  .pane { align-items: flex-start; padding: 32px 20px calc(32px + env(safe-area-inset-bottom)); }
-  .pane-logo { display: block; }
+/* ── Rodapé ───────────────────────────────────────────────── */
+.foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px; }
+.legal { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 4px; font-size: 12.5px; }
+.legal a { color: var(--muted); padding: 6px 6px; border-radius: 6px; }
+.legal a:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+.credit { font-size: 12px; color: var(--muted); }
+
+/* ── Telas largas: cartão centralizado ────────────────────── */
+@media (min-width: 600px) {
+  .login { align-items: center; justify-content: center; padding: 40px 24px; }
+  .brand { align-items: center; text-align: center; padding: 0 0 26px; }
+  .card {
+    flex: none; width: 100%; max-width: 440px; padding: 28px 30px 22px;
+    border-radius: 26px; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .55);
+  }
+  .title { font-size: 26px; }
 }

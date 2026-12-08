@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PerformanceApi } from '../../core/api/performance.api';
 import { Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/models';
-import { areaColor, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
+import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { formatMinutes, formatNumber, scoreColor } from '../../core/utils/format';
 import { IconComponent, IconName } from '../../shared/ui/icon/icon.component';
 
@@ -105,6 +105,7 @@ export class PlanoComponent implements OnInit {
   readonly areaColor = areaColor;
   readonly areaSoft = areaSoft;
   readonly areaInk = areaInk;
+  readonly areaIcon = areaIcon;
   readonly areaShort = areaShort;
   readonly duration = formatMinutes;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }

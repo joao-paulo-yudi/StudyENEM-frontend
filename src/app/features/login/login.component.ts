@@ -71,8 +71,9 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  toggleMode() {
-    this.mode.set(this.mode() === 'login' ? 'signup' : 'login');
+  setMode(mode: 'login' | 'signup') {
+    if (this.mode() === mode) return;
+    this.mode.set(mode);
     this.consent = emptyConsent();
     this.error.set('');
   }

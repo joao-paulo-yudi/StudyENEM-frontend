@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
 /**
- * Dados de identificação do estudenem e versão dos documentos legais.
+ * Dados de identificação do EstudEnem e versão dos documentos legais.
  *
  * `version` precisa ser igual a `LegalTerms.CurrentVersion` no backend: quando os
  * Termos ou a Política de Privacidade mudam de forma relevante, as duas constantes
@@ -11,7 +11,7 @@ export const LEGAL = {
   version: '2026-12-04',
   updatedAt: '4 de dezembro de 2026',
 
-  product: 'estudenem',
+  product: 'EstudEnem',
   /** Natureza do serviço: protótipo acadêmico, gratuito e sem fins comerciais. */
   nature: 'projeto acadêmico, gratuito e sem fins lucrativos',
   institution: 'Instituto Federal de Educação, Ciência e Tecnologia de São Paulo (IFSP) — Campus Salto',
@@ -38,13 +38,13 @@ export const LEGAL_DOCS: { slug: LegalDoc; title: string; short: string }[] = [
   { slug: 'privacidade', title: 'Política de Privacidade', short: 'Privacidade' },
   { slug: 'termos',      title: 'Termos de Uso',           short: 'Termos' },
   { slug: 'cookies',     title: 'Política de Cookies',     short: 'Cookies' },
-  { slug: 'sobre',       title: 'Sobre o estudenem',       short: 'Sobre' },
+  { slug: 'sobre',       title: 'Sobre o EstudEnem',       short: 'Sobre' },
 ];
 
 // ── Preferências de cookies e armazenamento local ───────────────────────────
 
 /**
- * Escolhas do usuário sobre recursos opcionais. O estudenem não usa cookies de
+ * Escolhas do usuário sobre recursos opcionais. O EstudEnem não usa cookies de
  * publicidade nem de análise; o único recurso opcional é o Login com Google, que
  * carrega um script de accounts.google.com (e cookies do Google) no navegador.
  */
