@@ -1,14 +1,28 @@
-import { ChartData, ChartOptions } from 'chart.js';
+import { ChartData, ChartOptions, ScriptableContext } from 'chart.js';
 import { AreaPerformanceDto, AttemptSummaryDto } from '../models';
 import { AREA_LIST } from '../utils/areas';
 import { attemptLabel } from '../utils/format';
 
-// Mesmas cores dos tokens de styles.css: tinta (--ink), grade (--line) e texto secundário (--muted).
-const INK = '#16181D';
-const INK_FILL = 'rgba(22, 24, 29, 0.06)';
-const GRID = '#ECECE7';
-const MUTED = '#5E636D';
-const FONT = { family: 'Inter, system-ui, sans-serif', size: 11 } as const;
+// Mesmas cores dos tokens de styles.css: laranja da marca (--orange), marinho (--navy),
+// grade (--line) e texto secundário (--muted).
+const ORANGE = '#F26B3A';
+const NAVY = '#0F1B3D';
+const GRID = '#E9EBF2';
+const MUTED = '#5B6478';
+const FONT = { family: 'Inter Variable, Inter, system-ui, sans-serif', size: 11 } as const;
+
+/** Entrada dos gráficos: a linha cresce a partir da base. */
+const ANIMATION = { duration: 900, easing: 'easeOutQuart' } as const;
+
+/** Preenchimento em degradê laranja sob a linha, do alto da área do gráfico até a base. */
+function orangeFill(context: ScriptableContext<'line'> | ScriptableContext<'radar'>): CanvasGradient | string {
+  const { ctx, chartArea } = context.chart;
+  if (!chartArea) return 'rgba(242, 107, 58, 0.15)';
+  const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+  gradient.addColorStop(0, 'rgba(242, 107, 58, 0.32)');
+  gradient.addColorStop(1, 'rgba(242, 107, 58, 0.02)');
+  return gradient;
+}
 
 export type EvolutionMetric = 'percentage' | 'tri';
 
@@ -21,13 +35,13 @@ function fmtLong(s: string): string {
 
 /** Tooltip base com a identidade visual do app. */
 const tooltipStyle = {
-  backgroundColor: INK,
+  backgroundColor: NAVY,
   titleColor: '#fff',
-  bodyColor: '#D9DAD5',
+  bodyColor: '#D5DAE8',
   titleFont: { ...FONT, size: 12, weight: 600 },
   bodyFont: { ...FONT, size: 12 },
   padding: 10,
-  cornerRadius: 6,
+  cornerRadius: 10,
   caretSize: 5,
 } as const;
 
@@ -44,22 +58,25 @@ export function buildEvolutionChart(attempts: AttemptSummaryDto[]): {
     datasets: [{
       label: 'Aproveitamento',
       data: attempts.map(a => Math.round(a.percentage)),
-      borderColor: INK,
-      backgroundColor: INK_FILL,
+      borderColor: ORANGE,
+      backgroundColor: orangeFill,
       fill: true,
-      tension: 0.25,
-      borderWidth: 2,
-      pointRadius: 3,
-      pointHoverRadius: 6,
+      // Monotônica: a curva nunca passa acima ou abaixo dos valores reais (nada de "-5%").
+      cubicInterpolationMode: 'monotone',
+      borderWidth: 3,
+      pointRadius: 4,
+      pointHoverRadius: 7,
       pointBackgroundColor: '#fff',
-      pointBorderColor: INK,
-      pointBorderWidth: 2,
+      pointBorderColor: ORANGE,
+      pointBorderWidth: 2.5,
+      pointHoverBackgroundColor: ORANGE,
     }],
   };
 
   const options: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: ANIMATION,
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { display: false },
@@ -115,10 +132,12 @@ export function buildAreaEvolutionChart(attempts: AttemptSummaryDto[], metric: E
       borderColor: cfg.color,
       backgroundColor: cfg.color,
       spanGaps: true,
-      tension: 0.3,
-      borderWidth: 2,
+      cubicInterpolationMode: 'monotone',
+      borderWidth: 2.5,
       pointRadius: 3,
-      pointHoverRadius: 5,
+      pointHoverRadius: 6,
+      pointBackgroundColor: '#fff',
+      pointBorderWidth: 2,
     })),
   };
 
@@ -126,9 +145,10 @@ export function buildAreaEvolutionChart(attempts: AttemptSummaryDto[], metric: E
   const options: ChartOptions<'line'> = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: ANIMATION,
     interaction: { mode: 'index', intersect: false },
     plugins: {
-      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, color: MUTED, font: FONT } },
+      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: MUTED, font: FONT, padding: 14 } },
       tooltip: {
         ...tooltipStyle,
         callbacks: {
@@ -163,20 +183,21 @@ export function buildAreaRadarChart(byArea: AreaPerformanceDto[]): {
     datasets: [{
       label: 'Aproveitamento',
       data: perArea.map(a => a.pct),
-      borderColor: INK,
-      backgroundColor: INK_FILL,
-      borderWidth: 2,
-      pointRadius: 3,
-      pointHoverRadius: 6,
+      borderColor: ORANGE,
+      backgroundColor: 'rgba(242, 107, 58, 0.18)',
+      borderWidth: 2.5,
+      pointRadius: 4,
+      pointHoverRadius: 7,
       pointBackgroundColor: '#fff',
-      pointBorderColor: INK,
-      pointBorderWidth: 2,
+      pointBorderColor: ORANGE,
+      pointBorderWidth: 2.5,
     }],
   };
 
   const options: ChartOptions<'radar'> = {
     responsive: true,
     maintainAspectRatio: false,
+    animation: ANIMATION,
     plugins: {
       legend: { display: false },
       tooltip: {
