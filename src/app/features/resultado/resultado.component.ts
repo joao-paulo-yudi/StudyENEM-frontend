@@ -73,5 +73,7 @@ export class ResultadoComponent implements OnInit {
   readonly scoreColor = scoreColor;
   readonly duration = formatDuration;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }
+  /** Cor do anel sobre o fundo marinho: as mesmas faixas de `scoreColor`, em tons claros. */
+  ringColor(percentage: number) { return percentage >= 60 ? '#34D399' : percentage >= 40 ? '#FFD166' : '#FF8A65'; }
   fmtDate(iso: string) { return formatDate(iso, 'long'); }
 }

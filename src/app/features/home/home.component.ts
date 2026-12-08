@@ -65,5 +65,10 @@ export class HomeComponent implements OnInit {
   readonly scoreColor = scoreColor;
   readonly duration = formatDuration;
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }
+  /** Variação com sinal: +5, −3, 0. */
+  signed(value: number) {
+    const rounded = Math.round(value);
+    return rounded > 0 ? `+${formatNumber(rounded)}` : rounded < 0 ? `−${formatNumber(-rounded)}` : '0';
+  }
   fmtDate(iso: string) { return formatDate(iso, 'long'); }
 }
