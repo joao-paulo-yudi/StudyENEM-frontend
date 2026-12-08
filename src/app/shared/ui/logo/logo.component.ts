@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 
 /**
- * Marca do estudenem: um "e" sobre um quadrado em degradê amarelo → laranja, seguido do nome com
- * "enem" grifado. `variant="mark"` mostra só o símbolo; `tone="light"` é para fundos escuros.
+ * Marca do EstudEnem: um "e" sobre um quadrado em degradê amarelo → laranja, seguido do nome com
+ * "Enem" grifado. `variant="mark"` mostra só o símbolo; `tone="light"` é para fundos escuros.
  */
 @Component({
   selector: 'app-logo',
@@ -22,9 +22,9 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
               stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       @if (variant === 'full') {
-        <span class="logo-word">estud<span class="logo-hl">enem</span></span>
+        <span class="logo-word">Estud<span class="logo-hl">Enem</span></span>
       } @else {
-        <span class="sr-only">estudenem</span>
+        <span class="sr-only">EstudEnem</span>
       }
     </span>
   `,
