@@ -11,51 +11,34 @@
              ariaCurrentWhenActive="page">{{ item.label }}</a>
         }
       </nav>
-
-      <div class="header-end">
-        <span class="countdown" [title]="enemDate">
-          <span class="num">{{ daysLeft }}</span> dias para o ENEM
-        </span>
-        <a class="account" routerLink="/conta" routerLinkActive="account-active" ariaCurrentWhenActive="page"
-           title="Conta e privacidade">
-          <span class="avatar" aria-hidden="true">{{ initials }}</span>
-          <span class="account-name">{{ session.firstName || 'Conta' }}</span>
-          <span class="sr-only">: conta e privacidade</span>
-        </a>
-        <button type="button" class="icon-btn" (click)="logout()" title="Sair" aria-label="Sair">
-          <app-icon name="logout" />
-        </button>
-      </div>
-    } @else {
-      <button #menuButton type="button" class="icon-btn menu-btn" (click)="layout.toggleMenu()"
-              [attr.aria-expanded]="layout.menuOpen()" aria-controls="menu-drawer"
-              [attr.aria-label]="layout.menuOpen() ? 'Fechar menu' : 'Abrir menu'">
-        <app-icon [name]="layout.menuOpen() ? 'x' : 'menu'" [size]="22" />
-      </button>
     }
+
+    <div class="header-end">
+      <span class="countdown" [title]="enemDate">
+        <app-icon name="flag" [size]="15" [stroke]="2" />
+        <span><span class="num countdown-num">{{ daysLeft }}</span> dias<span class="countdown-long"> para o ENEM</span></span>
+      </span>
+      <a class="account" routerLink="/conta" routerLinkActive="account-active" ariaCurrentWhenActive="page"
+         title="Conta e privacidade">
+        <span class="avatar" aria-hidden="true">{{ initials }}</span>
+        <span class="account-name">{{ session.firstName || 'Conta' }}</span>
+        <span class="sr-only">: conta e privacidade</span>
+      </a>
+      <button type="button" class="icon-btn" (click)="logout()" title="Sair" aria-label="Sair">
+        <app-icon name="logout" />
+      </button>
+    </div>
   </div>
 </header>
 
-@if (layout.compact() && layout.menuOpen()) {
-  <div class="scrim" (click)="layout.closeMenu()" aria-hidden="true"></div>
-  <nav #drawer id="menu-drawer" class="drawer" aria-label="Navegação principal">
+<!-- Celular e tablet em pé: navegação principal em abas na parte de baixo, ao alcance do polegar. -->
+@if (layout.compact()) {
+  <nav class="tabbar" aria-label="Navegação principal">
     @for (item of nav; track item.path) {
-      <a class="drawer-link" [routerLink]="item.path" routerLinkActive="drawer-link-active"
-         ariaCurrentWhenActive="page" (click)="layout.closeMenu()">
-        <app-icon [name]="item.icon" />
-        {{ item.label }}
+      <a class="tab-link" [routerLink]="item.path" routerLinkActive="tab-link-active" ariaCurrentWhenActive="page">
+        <span class="tab-icon"><app-icon [name]="item.icon" [size]="21" /></span>
+        <span class="tab-label">{{ item.short }}</span>
       </a>
     }
-    <div class="drawer-sep"></div>
-    <a class="drawer-link" routerLink="/conta" routerLinkActive="drawer-link-active" ariaCurrentWhenActive="page"
-       (click)="layout.closeMenu()">
-      <app-icon name="user" />
-      Conta e privacidade
-    </a>
-    <button type="button" class="drawer-link" (click)="logout()">
-      <app-icon name="logout" />
-      Sair
-    </button>
-    <p class="drawer-note" [title]="enemDate"><span class="num">{{ daysLeft }}</span> dias para o ENEM · {{ enemDate }}</p>
   </nav>
 }

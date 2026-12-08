@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs/operators';
@@ -20,10 +20,13 @@ export class AppComponent {
   readonly session = inject(SessionService);
 
   /** Telas sem cabeçalho: login, prova em andamento e documentos legais abertos sem login. */
-  fullscreen = true;
+  readonly fullscreen = signal(true);
   /** Durante a prova o aviso de cookies não aparece, para não distrair. */
-  inExam = false;
+  readonly inExam = signal(false);
   private section = '';
+
+  /** A barra de abas inferior aparece no modo compacto, fora das telas cheias. */
+  private readonly tabbar = computed(() => !this.fullscreen() && this.layout.compact());
 
   @ViewChild('main') private main?: ElementRef<HTMLElement>;
 
@@ -33,16 +36,18 @@ export class AppComponent {
       takeUntilDestroyed(),
     ).subscribe(e => {
       const url = e.urlAfterRedirects;
-      this.inExam = url.startsWith('/simulado/run');
-      this.fullscreen = this.inExam || url.startsWith('/login') || (url.startsWith('/legal') && !this.session.isLoggedIn);
+      this.inExam.set(url.startsWith('/simulado/run'));
+      this.fullscreen.set(this.inExam() || url.startsWith('/login') || (url.startsWith('/legal') && !this.session.isLoggedIn));
       this.section = url.replace(/^\//, '').split(/[/?#]/)[0];
-      this.layout.closeMenu();
     });
+
+    // A classe no body reserva o espaço da barra inferior (e afasta o aviso de cookies dela).
+    effect(() => document.body.classList.toggle('with-tabbar', this.tabbar()));
   }
 
   /** Aviso discreto quando há uma versão nova dos termos a aceitar (não bloqueia o uso). */
   get consentPending(): boolean {
-    return !this.fullscreen && this.section !== 'conta' && !!this.session.user?.consentRequired;
+    return !this.fullscreen() && this.section !== 'conta' && !!this.session.user?.consentRequired;
   }
 
   /** "Pular para o conteúdo": leva o foco ao início da área principal. */
