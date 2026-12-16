@@ -7,11 +7,12 @@ import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/ut
 import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { ChartComponent } from '../../shared/chart/chart.component';
+import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 
 @Component({
   selector: 'app-desempenho',
   standalone: true,
-  imports: [RouterLink, ChartComponent, IconComponent],
+  imports: [AdSlotComponent, RouterLink, ChartComponent, IconComponent],
   templateUrl: './desempenho.component.html',
   styleUrl: './desempenho.component.css',
 })

@@ -5,6 +5,7 @@ import { Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDt
 import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { formatMinutes, formatNumber, scoreColor } from '../../core/utils/format';
 import { IconComponent, IconName } from '../../shared/ui/icon/icon.component';
+import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 
 interface ResourceGroup { kind: ResourceKind; label: string; resources: StudyResourceDto[]; }
 
@@ -18,7 +19,7 @@ const RESOURCE_GROUPS: { kind: ResourceKind; label: string }[] = [
 @Component({
   selector: 'app-plano',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [AdSlotComponent, RouterLink, IconComponent],
   templateUrl: './plano.component.html',
   styleUrl: './plano.component.css',
 })
