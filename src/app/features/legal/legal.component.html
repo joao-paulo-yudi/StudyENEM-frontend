@@ -47,11 +47,18 @@
             duração), as alternativas marcadas, o tempo gasto por questão e os resultados calculados a partir
             deles (acertos por área, estimativa de nota pela TRI).</li>
           <li><strong>Dados técnicos:</strong> o servidor web pode registrar endereço IP, data e hora e o
-            endereço requisitado, para segurança e diagnóstico de falhas.</li>
+            endereço requisitado, para segurança e diagnóstico de falhas. Isso vale também para quem só visita as
+            páginas públicas (início e questões do ENEM), que não pedem cadastro.</li>
         </ul>
         <p>
           <strong>Não coletamos</strong> CPF, telefone, endereço, data de nascimento, localização, fotos,
-          dados de pagamento ou dados pessoais sensíveis. Não há anúncios nem ferramentas de rastreamento.
+          dados de pagamento ou dados pessoais sensíveis.
+          @if (ads()) {
+            Não usamos ferramentas de análise de audiência. Os anúncios exibidos são do Google AdSense, sempre
+            não personalizados, e só aparecem se você permitir (veja a seção 4).
+          } @else {
+            Não há anúncios nem ferramentas de rastreamento.
+          }
         </p>
 
         <h2>3. Para que usamos e com qual base legal</h2>
@@ -63,6 +70,9 @@
               <tr><td>Aplicar simulados, mostrar desempenho, índices de dificuldade e o plano de estudos</td><td>Dados de estudo</td><td>Execução dos Termos de Uso (art. 7º, V)</td></tr>
               <tr><td>Verificar a idade mínima e o consentimento do responsável</td><td>Faixa etária e aceite</td><td>Consentimento (art. 7º, I e art. 14, § 1º)</td></tr>
               <tr><td>Oferecer o Login com Google</td><td>Dados do Google</td><td>Consentimento (art. 7º, I)</td></tr>
+              @if (ads()) {
+                <tr><td>Exibir anúncios não personalizados, cuja receita mantém o serviço no ar</td><td>Dados técnicos tratados pelo Google (endereço IP, página visitada, cookies do Google)</td><td>Consentimento (art. 7º, I)</td></tr>
+              }
               <tr><td>Proteger o serviço contra abuso e corrigir falhas</td><td>Dados técnicos</td><td>Legítimo interesse (art. 7º, IX)</td></tr>
             </tbody>
           </table>
@@ -75,11 +85,23 @@
         </p>
 
         <h2>4. Com quem compartilhamos</h2>
-        <p>Não vendemos nem alugamos dados pessoais, e não os usamos para publicidade. Os dados só chegam a terceiros nestes casos:</p>
+        @if (ads()) {
+          <p>Não vendemos nem alugamos dados pessoais, e seus dados de cadastro e de estudo nunca são usados para publicidade. Os dados só chegam a terceiros nestes casos:</p>
+        } @else {
+          <p>Não vendemos nem alugamos dados pessoais, e não os usamos para publicidade. Os dados só chegam a terceiros nestes casos:</p>
+        }
         <ul>
           <li><strong>Google</strong>, somente se você permitir e usar o Login com Google. O Google trata os
             dados da sua conta conforme a <a href="https://policies.google.com/privacy?hl=pt-BR" target="_blank" rel="noopener noreferrer">política de privacidade dele</a>
             e pode processá-los fora do Brasil (transferência internacional, art. 33 da LGPD).</li>
+          @if (ads()) {
+            <li><strong>Google (anúncios)</strong>, somente se você permitir os anúncios. O navegador carrega o
+              Google AdSense, que recebe dados técnicos (endereço IP, página visitada, tipo de navegador e cookies
+              do Google) para escolher anúncios pelo conteúdo da página, limitar repetições, medir resultados de
+              forma agregada e combater fraudes. Os anúncios são sempre não personalizados, e nenhum dado de
+              cadastro ou de estudo é enviado ao Google. Veja <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR" target="_blank" rel="noopener noreferrer">como o Google usa os dados de sites parceiros</a>;
+              o tratamento pode ocorrer fora do Brasil (art. 33 da LGPD).</li>
+          }
           <li><strong>Infraestrutura de hospedagem</strong> onde o sistema e o banco de dados funcionam, que
             apenas armazena os dados em nosso nome.</li>
           <li><strong>Autoridades</strong>, quando houver obrigação legal ou ordem judicial.</li>
@@ -110,6 +132,9 @@
           (art. 14 da LGPD). Tratamos apenas os dados necessários ao estudo, não usamos dados de adolescentes
           para publicidade e o responsável pode, a qualquer momento, pedir acesso aos dados ou a exclusão da
           conta. Se soubermos que uma conta pertence a uma criança, ela será excluída.
+          @if (ads()) {
+            Por isso os anúncios, quando permitidos, são sempre não personalizados para todos os usuários.
+          }
         </p>
 
         <h2>8. Seus direitos</h2>
@@ -117,7 +142,7 @@
         <ul>
           <li><strong>Acesso e portabilidade:</strong> “Baixar meus dados” gera um arquivo JSON com tudo o que guardamos sobre você.</li>
           <li><strong>Eliminação:</strong> “Excluir minha conta” apaga sua conta e todo o histórico.</li>
-          <li><strong>Revogação do consentimento:</strong> você pode desligar o Login com Google em “Preferências de cookies” ou excluir a conta.</li>
+          <li><strong>Revogação do consentimento:</strong> você pode desligar o Login com Google{{ ads() ? ' e os anúncios' : '' }} em “Preferências de cookies” ou excluir a conta.</li>
           <li><strong>Correção, informação e oposição:</strong> pelo canal de contato abaixo.</li>
           <li><strong>Reclamação:</strong> você também pode recorrer à Autoridade Nacional de Proteção de Dados
             (<a href="https://www.gov.br/anpd" target="_blank" rel="noopener noreferrer">ANPD</a>).</li>
@@ -148,6 +173,10 @@
           provas oficiais, acompanha seu desempenho por área e tópico e recebe sugestões de estudo baseadas
           nos seus resultados. É um {{ LEGAL.nature }}, ligado a um Trabalho de Conclusão de Curso
           (<a routerLink="/legal/sobre">saiba mais</a>).
+          @if (ads()) {
+            O uso é gratuito. O serviço exibe anúncios do Google, sempre não personalizados e só com a sua permissão,
+            e toda a receita deles é usada para manter o {{ LEGAL.product }} no ar (hospedagem, banco de dados e domínio).
+          }
         </p>
         <p>
           O {{ LEGAL.product }} <strong>não é afiliado</strong> ao Instituto Nacional de Estudos e Pesquisas
@@ -201,11 +230,19 @@
 
       <!-- ───────────────────────── Cookies ───────────────────────── -->
       @case ('cookies') {
-        <p class="legal-lead">
-          O {{ LEGAL.product }} não usa cookies de publicidade nem de análise de audiência. Guardamos apenas o
-          essencial no seu navegador, e o único recurso de terceiros, o Login com Google, só é carregado se
-          você permitir.
-        </p>
+        @if (ads()) {
+          <p class="legal-lead">
+            O {{ LEGAL.product }} não usa cookies de análise de audiência. Guardamos apenas o essencial no seu
+            navegador, e os recursos de terceiros, o Login com Google e os anúncios do Google AdSense, só são
+            carregados se você permitir.
+          </p>
+        } @else {
+          <p class="legal-lead">
+            O {{ LEGAL.product }} não usa cookies de publicidade nem de análise de audiência. Guardamos apenas o
+            essencial no seu navegador, e o único recurso de terceiros, o Login com Google, só é carregado se
+            você permitir.
+          </p>
+        }
 
         <h2>Itens que o {{ LEGAL.product }} guarda no seu navegador</h2>
         <div class="table-scroll">
@@ -230,6 +267,16 @@
                   (<a href="https://policies.google.com/technologies/cookies?hl=pt-BR" target="_blank" rel="noopener noreferrer">política de cookies do Google</a>).</td>
                 <td>Só depois que você permite e escolhe entrar com o Google</td>
               </tr>
+              @if (ads()) {
+                <tr>
+                  <td>Anúncios</td>
+                  <td>Google LLC (Google AdSense, googlesyndication.com)</td>
+                  <td>Mostra anúncios não personalizados no fim de algumas telas (nunca durante o simulado). O Google
+                    pode ler e gravar cookies próprios para limitar repetições, medir resultados e combater fraudes
+                    (<a href="https://policies.google.com/technologies/ads?hl=pt-BR" target="_blank" rel="noopener noreferrer">como o Google usa cookies em publicidade</a>).</td>
+                  <td>Só depois que você permite os anúncios</td>
+                </tr>
+              }
             </tbody>
           </table>
         </div>
@@ -242,7 +289,7 @@
         <p>
           Você pode rever a qualquer momento:
           <button type="button" class="link legal-inline-btn" (click)="cookies.openPanel()">abrir as preferências de cookies</button>.
-          Ao desligar o Login com Google, o script do Google deixa de ser carregado nas próximas visitas. Você também
+          Ao desligar o Login com Google{{ ads() ? ' ou os anúncios' : '' }}, o script do Google deixa de ser carregado nas próximas visitas. Você também
           pode apagar os dados do site nas configurações do navegador (isso encerra sua sessão).
         </p>
         <ng-container *ngTemplateOutlet="contato" />
@@ -254,7 +301,11 @@
           Plataforma web de apoio ao planejamento de estudos para o ENEM baseada em Learning Analytics.
         </p>
         <dl class="legal-facts">
-          <dt>Natureza</dt><dd>{{ LEGAL.nature }} — não há venda de planos, anúncios ou cobrança.</dd>
+          @if (ads()) {
+            <dt>Natureza</dt><dd>{{ LEGAL.nature }} — não há venda de planos nem cobrança. Anúncios do Google, exibidos só com a sua permissão, pagam a hospedagem, o banco de dados e o domínio; toda a receita é usada para manter o serviço.</dd>
+          } @else {
+            <dt>Natureza</dt><dd>{{ LEGAL.nature }} — não há venda de planos, anúncios ou cobrança.</dd>
+          }
           <dt>Instituição</dt><dd>{{ LEGAL.institution }}</dd>
           <dt>Curso</dt><dd>{{ LEGAL.course }} — Trabalho de Conclusão de Curso</dd>
           <dt>Autores</dt><dd>{{ authors }}</dd>
