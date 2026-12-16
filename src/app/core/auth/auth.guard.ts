@@ -15,3 +15,10 @@ export const loginGuard: CanActivateFn = () => {
   const router = inject(Router);
   return student.isLoggedIn ? router.createUrlTree(['/home']) : true;
 };
+
+/** Página inicial pública: quem já entrou na conta vai direto para o painel. */
+export const landingGuard: CanActivateFn = () => {
+  const student = inject(SessionService);
+  const router = inject(Router);
+  return student.isLoggedIn ? router.createUrlTree(['/home']) : true;
+};

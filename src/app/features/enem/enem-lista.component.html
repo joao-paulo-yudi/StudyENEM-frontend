@@ -1,0 +1,60 @@
+<div class="page page-narrow">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Questões do ENEM {{ year() ?? '' }} com gabarito</h1>
+      <p class="page-sub">
+        Todas as questões da prova, com gabarito oficial, conteúdo, habilidade da matriz de referência e dificuldade
+        pela TRI. Abra uma questão, responda e veja na hora se acertou.
+      </p>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <div class="panel empty">Não foi possível carregar as questões agora. Tente de novo em instantes.</div>
+  } @else if (questions() === null) {
+    <div class="loading" role="status">Carregando…</div>
+  } @else {
+    <nav class="area-nav" aria-label="Áreas do conhecimento">
+      @for (g of groups(); track g.area.code) {
+        <a class="tag" [href]="'#area-' + g.area.code.toLowerCase()" [style.background]="areaSoft(g.area.code)"
+           [style.color]="areaInk(g.area.code)" (click)="$event.preventDefault(); jump('area-' + g.area.code.toLowerCase())">
+          {{ g.area.short }} ({{ g.questions.length }})
+        </a>
+      }
+    </nav>
+
+    @for (g of groups(); track g.area.code; let i = $index) {
+      <section class="area" [id]="'area-' + g.area.code.toLowerCase()" [attr.aria-labelledby]="'titulo-' + g.area.code">
+        <h2 class="area-title" [id]="'titulo-' + g.area.code">
+          <span class="area-icon" [style.background]="areaSoft(g.area.code)" [style.color]="areaInk(g.area.code)" aria-hidden="true">
+            <app-icon [name]="g.area.icon" [size]="18" [stroke]="2" />
+          </span>
+          {{ g.area.name }}
+        </h2>
+        <ul class="panel panel-flush q-list">
+          @for (q of g.questions; track q.slug) {
+            <li>
+              <a class="q-row" [routerLink]="['/enem', q.year, 'questao', q.slug]">
+                <span class="q-num num">{{ q.number }}</span>
+                <span class="q-main">
+                  <span class="q-title">Questão {{ q.number }}{{ languageSuffix(q.foreignLanguage) }} · {{ q.topic }}</span>
+                  <span class="q-sub">{{ q.subject }} — {{ q.excerpt }}</span>
+                </span>
+                <app-icon class="q-go" name="arrow-right" [size]="16" />
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+      @if (i === 1) {
+        <app-ad-slot screen="questoes" />
+      }
+    }
+
+    <p class="source">
+      Fonte: INEP, ENEM {{ year() }} (1ª aplicação, caderno azul). Gabaritos, habilidades e parâmetros TRI dos microdados
+      oficiais. O EstudEnem não tem vínculo com o INEP.
+    </p>
+    <app-ad-slot screen="questoes" />
+  }
+</div>

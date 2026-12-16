@@ -4,6 +4,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs/operators';
 import { SessionService } from '../../core/auth/session.service';
+import { SiteConfigService } from '../../core/config/site-config.service';
 import { CookieConsentService, LEGAL, LEGAL_DOCS, LegalDoc } from '../../core/legal/legal';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { LogoComponent } from '../../shared/ui/logo/logo.component';
@@ -23,6 +24,8 @@ export class LegalComponent {
   private route = inject(ActivatedRoute);
   readonly session = inject(SessionService);
   readonly cookies = inject(CookieConsentService);
+  /** Os textos sobre publicidade mudam quando o site tem anúncios configurados. */
+  readonly ads = inject(SiteConfigService).adsEnabled;
 
   readonly LEGAL = LEGAL;
   readonly docs = LEGAL_DOCS;

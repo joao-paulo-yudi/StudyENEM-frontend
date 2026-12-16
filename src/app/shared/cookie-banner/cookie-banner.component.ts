@@ -29,8 +29,13 @@ import { IconComponent } from '../ui/icon/icon.component';
 
         @if (!custom()) {
           <p class="cookie-text">
-            Guardamos só o essencial no navegador para manter você conectado. O Login com Google é opcional e
-            só é carregado se você permitir.
+            Guardamos só o essencial no navegador para manter você conectado.
+            @if (consent.adsAvailable()) {
+              O Login com Google e os anúncios do Google, que ajudam a manter o app gratuito, são opcionais e só
+              são carregados se você permitir.
+            } @else {
+              O Login com Google é opcional e só é carregado se você permitir.
+            }
             <a routerLink="/legal/cookies">Política de Cookies</a>
           </p>
           <div class="cookie-actions">
@@ -56,8 +61,25 @@ import { IconComponent } from '../ui/icon/icon.component';
                 <input id="cookie-google" type="checkbox" role="switch" class="switch" [(ngModel)]="google" name="google" />
               </label>
             </li>
+            @if (consent.adsAvailable()) {
+              <li>
+                <label class="cookie-toggle-row" for="cookie-ads">
+                  <div>
+                    <div class="cookie-item">Anúncios</div>
+                    <div class="cookie-desc">Mostra anúncios não personalizados do Google AdSense, que usa cookies próprios para
+                      limitar repetições e combater fraudes. Seus dados de cadastro e de estudo não são enviados.</div>
+                  </div>
+                  <input id="cookie-ads" type="checkbox" role="switch" class="switch" [(ngModel)]="ads" name="ads" />
+                </label>
+              </li>
+            }
           </ul>
-          <p class="cookie-desc">Não usamos cookies de publicidade nem de análise de audiência.
+          <p class="cookie-desc">
+            @if (consent.adsAvailable()) {
+              Não usamos cookies de análise de audiência nem anúncios personalizados.
+            } @else {
+              Não usamos cookies de publicidade nem de análise de audiência.
+            }
             <a routerLink="/legal/cookies">Saiba mais</a></p>
           <div class="cookie-actions">
             <button type="button" class="btn btn-sm btn-primary" (click)="saveCustom()">Salvar escolhas</button>
@@ -73,6 +95,7 @@ export class CookieBannerComponent {
   /** Modo "personalizar": interruptores por categoria. */
   readonly custom = signal(false);
   google = false;
+  ads = false;
 
   @ViewChild('card') private card?: ElementRef<HTMLElement>;
 
@@ -81,6 +104,7 @@ export class CookieBannerComponent {
     effect(() => {
       if (this.consent.panelOpen()) {
         this.google = this.consent.choices.google;
+        this.ads = this.consent.choices.ads ?? false;
         this.custom.set(true);
         setTimeout(() => this.card?.nativeElement.focus());
       } else if (!this.consent.pending) {
@@ -93,10 +117,11 @@ export class CookieBannerComponent {
 
   customize() {
     this.google = this.consent.choices.google;
+    this.ads = this.consent.choices.ads ?? false;
     this.custom.set(true);
   }
 
-  saveCustom() { this.consent.save({ google: this.google }); }
+  saveCustom() { this.consent.save({ google: this.google, ads: this.ads }); }
 
   @HostListener('document:keydown.escape')
   onEscape() { if (this.consent.panelOpen()) this.consent.closePanel(); }

@@ -5,13 +5,14 @@ import { AnswerResultDto, AttemptResultDto, TopicResultDto } from '../../core/mo
 import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } from '../../core/utils/format';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 
 type Tab = 'areas' | 'conteudos' | 'gabarito' | 'sugestoes';
 
 @Component({
   selector: 'app-resultado',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [AdSlotComponent, RouterLink, IconComponent],
   templateUrl: './resultado.component.html',
   styleUrl: './resultado.component.css',
 })
