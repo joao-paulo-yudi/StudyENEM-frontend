@@ -7,11 +7,12 @@ import { LayoutService } from './core/layout/layout.service';
 import { AppFooterComponent } from './shared/layout/app-footer/app-footer.component';
 import { AppHeaderComponent } from './shared/layout/app-header/app-header.component';
 import { CookieBannerComponent } from './shared/cookie-banner/cookie-banner.component';
+import { PublicTopComponent } from './shared/layout/public-top/public-top.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, AppHeaderComponent, AppFooterComponent, CookieBannerComponent],
+  imports: [RouterOutlet, RouterLink, AppHeaderComponent, AppFooterComponent, CookieBannerComponent, PublicTopComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
@@ -21,12 +22,14 @@ export class AppComponent {
 
   /** Telas sem cabeçalho: login, prova em andamento e documentos legais abertos sem login. */
   readonly fullscreen = signal(true);
+  /** Páginas públicas (início, questões do ENEM) sem login: cabeçalho público no lugar do menu do app. */
+  readonly publicLayout = signal(false);
   /** Durante a prova o aviso de cookies não aparece, para não distrair. */
   readonly inExam = signal(false);
   private section = '';
 
   /** A barra de abas inferior aparece no modo compacto, fora das telas cheias. */
-  private readonly tabbar = computed(() => !this.fullscreen() && this.layout.compact());
+  private readonly tabbar = computed(() => !this.fullscreen() && !this.publicLayout() && this.layout.compact());
 
   @ViewChild('main') private main?: ElementRef<HTMLElement>;
 
@@ -38,6 +41,8 @@ export class AppComponent {
       const url = e.urlAfterRedirects;
       this.inExam.set(url.startsWith('/simulado/run'));
       this.fullscreen.set(this.inExam() || url.startsWith('/login') || (url.startsWith('/legal') && !this.session.isLoggedIn));
+      const path = url.split(/[?#]/)[0];
+      this.publicLayout.set(!this.session.isLoggedIn && (path === '/' || path === '/enem' || path.startsWith('/enem/')));
       this.section = url.replace(/^\//, '').split(/[/?#]/)[0];
     });
 

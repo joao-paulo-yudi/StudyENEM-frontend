@@ -1,0 +1,111 @@
+<div class="landing">
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Gratuito · questões oficiais do INEP</p>
+      <h1 class="hero-title">Estude para o ENEM com as questões da prova e a nota calculada pela TRI</h1>
+      <p class="hero-sub">
+        Faça simulados com questões oficiais, descubra em quais conteúdos você mais erra e receba um plano de
+        estudos semanal montado a partir das suas respostas.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" routerLink="/login" [queryParams]="{ modo: 'cadastro' }">
+          Criar conta grátis <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
+        </a>
+        <a class="btn btn-secondary btn-lg" routerLink="/enem">Ver as questões do ENEM</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="page landing-body">
+    <section aria-labelledby="como-funciona">
+      <h2 id="como-funciona" class="section-title">Como funciona</h2>
+      <ol class="steps">
+        <li class="panel step">
+          <span class="step-icon" aria-hidden="true"><app-icon name="exam" [size]="20" /></span>
+          <h3>1. Faça um simulado</h3>
+          <p>Escolha a prova completa, uma área ou um conteúdo específico. O cronômetro dá 3 minutos por questão, um
+            pouco menos do que o tempo da prova, para você treinar o ritmo, e as questões seguem a ordem do caderno.</p>
+        </li>
+        <li class="panel step">
+          <span class="step-icon" aria-hidden="true"><app-icon name="chart" [size]="20" /></span>
+          <h3>2. Veja o diagnóstico</h3>
+          <p>A correção mostra o aproveitamento por área e por conteúdo, o tempo gasto em cada questão e a nota
+            estimada pela TRI, com a evolução de um simulado para o outro.</p>
+        </li>
+        <li class="panel step">
+          <span class="step-icon" aria-hidden="true"><app-icon name="plan" [size]="20" /></span>
+          <h3>3. Siga o plano de estudos</h3>
+          <p>Os conteúdos em que você mais erra viram prioridade. Para cada um há videoaulas, exercícios e um
+            cronograma semanal que distribui as matérias ao longo dos dias.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="explain" aria-labelledby="tri">
+      <h2 id="tri" class="section-title">Por que a nota do ENEM não é o número de acertos</h2>
+      <p>
+        O ENEM corrige a prova pela <strong>Teoria de Resposta ao Item (TRI)</strong>. Cada questão tem três
+        características medidas pelo INEP: a <strong>dificuldade</strong>, a <strong>discriminação</strong> (o quanto
+        ela separa quem domina o assunto de quem não domina) e a <strong>chance de acerto ao acaso</strong>, já que
+        toda questão tem cinco alternativas.
+      </p>
+      <p>
+        Por isso, dois candidatos com o mesmo número de acertos podem ter notas diferentes. Acertar as questões
+        fáceis e errar as difíceis é um padrão coerente e vale mais do que o inverso, que sugere chute. Na prática,
+        garantir as questões fáceis e médias costuma render mais do que arriscar nas mais difíceis.
+      </p>
+      <p>
+        O EstudEnem estima a sua nota com os parâmetros oficiais das questões, publicados nos microdados do INEP, e o
+        mesmo modelo matemático do exame. O cálculo foi conferido com notas oficiais de participantes do ENEM 2022.
+        Ainda assim é uma <strong>estimativa</strong>: ela mostra se você está evoluindo, mas não substitui a nota
+        oficial.
+      </p>
+    </section>
+
+    <section aria-labelledby="questoes">
+      <div class="section-head">
+        <h2 id="questoes" class="section-title">Questões do ENEM{{ latestYear() ? ' ' + latestYear() : '' }} com gabarito</h2>
+        <a class="link link-arrow" routerLink="/enem">Ver todas <app-icon name="arrow-right" [size]="14" /></a>
+      </div>
+      <p class="section-sub">
+        Todas as questões da prova, abertas sem cadastro, com gabarito oficial, conteúdo, habilidade da matriz de
+        referência e dificuldade pela TRI. Responda e veja na hora se acertou.
+      </p>
+      <ul class="areas">
+        @for (a of areas; track a.code) {
+          <li>
+            <a class="panel area" routerLink="/enem" [fragment]="'area-' + a.code.toLowerCase()">
+              <span class="area-icon" [style.background]="a.soft" [style.color]="a.ink" aria-hidden="true">
+                <app-icon [name]="a.icon" [size]="20" [stroke]="2" />
+              </span>
+              <span class="area-name">{{ a.name }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="faq" aria-labelledby="perguntas">
+      <h2 id="perguntas" class="section-title">Perguntas frequentes</h2>
+      <h3>O EstudEnem é gratuito?</h3>
+      <p>
+        Sim, e não há planos pagos.
+        @if (ads()) {
+          Alguns anúncios, sempre não personalizados e só se você permitir, ajudam a pagar a hospedagem e o domínio.
+          Toda a receita é usada para manter o serviço no ar.
+        }
+      </p>
+      <h3>Preciso criar conta para ver as questões?</h3>
+      <p>Não. As questões, o gabarito e a classificação são abertos. A conta é necessária para fazer simulados,
+        guardar o histórico e receber o plano de estudos.</p>
+      <h3>A nota estimada é a mesma do ENEM?</h3>
+      <p>É uma aproximação feita com os parâmetros públicos das questões. A nota oficial depende de todas as respostas
+        do dia da prova e é divulgada só pelo INEP.</p>
+      <h3>Quem faz o EstudEnem?</h3>
+      <p>É um projeto do {{ LEGAL.course }} do {{ LEGAL.institution }}, sem vínculo com o INEP ou o MEC.
+        <a class="link" routerLink="/legal/sobre">Saiba mais</a>.</p>
+    </section>
+
+    <app-ad-slot screen="inicio" />
+  </div>
+</div>

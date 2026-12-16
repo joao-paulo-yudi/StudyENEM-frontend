@@ -1,0 +1,106 @@
+<div class="page page-narrow">
+  <nav class="crumbs" aria-label="Você está em">
+    <a routerLink="/enem" class="link">Questões do ENEM {{ year() || '' }}</a>
+    @if (q(); as qq) { <span aria-hidden="true">›</span> <span>Questão {{ qq.number }}</span> }
+  </nav>
+
+  @switch (state()) {
+    @case ('loading') { <div class="loading" role="status">Carregando…</div> }
+    @case ('not-found') {
+      <div class="panel empty">
+        <p class="empty-title">Questão não encontrada</p>
+        <p><a class="link" routerLink="/enem">Ver todas as questões</a></p>
+      </div>
+    }
+    @case ('error') { <div class="panel empty">Não foi possível carregar a questão agora. Tente de novo em instantes.</div> }
+    @case ('ok') {
+      @if (q(); as qq) {
+        <article class="panel q">
+          <header>
+            <h1 class="q-title">{{ name() }}</h1>
+            <div class="q-tags">
+              <span class="tag" [style.background]="areaSoft(qq.areaCode)" [style.color]="areaInk(qq.areaCode)">{{ areaShort(qq.areaCode) }}</span>
+              @if (qq.subject !== areaShort(qq.areaCode)) { <span class="tag tag-plain">{{ qq.subject }}</span> }
+              <span class="tag tag-plain">{{ qq.topic }}</span>
+              @if (difficulty(); as d) {
+                <span [class]="'tag ' + d.css" title="Parâmetro de dificuldade (b) publicado pelo INEP, na escala do ENEM">
+                  Dificuldade {{ d.label }} ({{ d.value }})
+                </span>
+              }
+            </div>
+          </header>
+
+          <div class="q-statement md" [innerHTML]="qq.statement | markdown"></div>
+
+          <fieldset class="options">
+            <legend class="sr-only">Alternativas</legend>
+            @for (alt of qq.alternatives; track alt.letter) {
+              <button type="button" class="option"
+                      [class.correct]="revealed() && alt.letter === qq.correctOption"
+                      [class.wrong]="revealed() && alt.letter === chosen() && alt.letter !== qq.correctOption"
+                      [attr.aria-pressed]="chosen() === alt.letter" [disabled]="revealed() && chosen() !== alt.letter && alt.letter !== qq.correctOption"
+                      (click)="choose(alt.letter)">
+                <span class="option-letter">{{ alt.letter }}</span>
+                <span class="q-option-text md" [innerHTML]="alt.text | markdown"></span>
+              </button>
+            }
+          </fieldset>
+
+          <div class="feedback" aria-live="polite">
+            @if (revealed()) {
+              @if (!qq.correctOption) {
+                <p class="fb fb-warn">Esta questão foi anulada pelo INEP. {{ qq.triExclusionReason }}</p>
+              } @else if (chosen() === null) {
+                <p class="fb">A resposta correta é a alternativa <strong>{{ qq.correctOption }}</strong>.</p>
+              } @else if (correct()) {
+                <p class="fb fb-ok"><app-icon name="check" [size]="16" [stroke]="2.4" /> Você acertou: a resposta é a alternativa <strong>{{ qq.correctOption }}</strong>.</p>
+              } @else {
+                <p class="fb fb-bad">Você marcou {{ chosen() }}. A resposta correta é a alternativa <strong>{{ qq.correctOption }}</strong>.</p>
+              }
+              <button type="button" class="btn btn-ghost btn-sm" (click)="tryAgain()">Responder de novo</button>
+            } @else {
+              <button type="button" class="btn btn-ghost btn-sm" (click)="reveal()">Ver resposta sem responder</button>
+            }
+          </div>
+        </article>
+
+        <section class="panel info" aria-labelledby="sobre-questao">
+          <h2 id="sobre-questao" class="info-title">Sobre esta questão</h2>
+          <dl class="facts">
+            <dt>Área</dt><dd>{{ qq.areaName }}</dd>
+            <dt>Conteúdo</dt><dd>{{ qq.subject }} · {{ qq.topic }}</dd>
+            <dt>Habilidade</dt><dd>H{{ qq.skill }} — {{ qq.skillDescription }}</dd>
+            @if (difficulty(); as d) {
+              <dt>Dificuldade</dt>
+              <dd>{{ d.value }} na escala do ENEM ({{ d.label }}): a partir dessa proficiência, a chance de acertar a
+                questão passa de metade (parâmetro b da TRI, publicado pelo INEP).</dd>
+            }
+          </dl>
+          <div class="train">
+            <p>Quer treinar <strong>{{ qq.topic }}</strong>? Faça um simulado só com questões desse conteúdo e veja sua
+              nota estimada pela TRI.</p>
+            <button type="button" class="btn btn-primary" (click)="train()">
+              {{ session.isLoggedIn ? 'Treinar este conteúdo' : 'Criar conta grátis e treinar' }}
+              <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
+            </button>
+          </div>
+        </section>
+
+        @if (page(); as p) {
+          <nav class="pager" aria-label="Outras questões">
+            @if (p.previousSlug) {
+              <a class="btn btn-secondary btn-sm" [routerLink]="['/enem', qq.year, 'questao', p.previousSlug]"><app-icon name="arrow-left" [size]="14" /> Anterior</a>
+            } @else { <span></span> }
+            <a class="link" routerLink="/enem">Todas as questões</a>
+            @if (p.nextSlug) {
+              <a class="btn btn-secondary btn-sm" [routerLink]="['/enem', qq.year, 'questao', p.nextSlug]">Próxima <app-icon name="arrow-right" [size]="14" /></a>
+            } @else { <span></span> }
+          </nav>
+        }
+
+        <p class="source">Fonte: INEP, ENEM {{ qq.year }}. Questão reproduzida para fins educacionais; o EstudEnem não tem vínculo com o INEP.</p>
+        <app-ad-slot screen="questao" />
+      }
+    }
+  }
+</div>
