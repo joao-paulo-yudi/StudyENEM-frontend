@@ -55,6 +55,8 @@ export class LoginComponent implements OnInit {
   providers = signal<SocialProvider[]>([]);
 
   ngOnInit() {
+    // Links "Criar conta" das páginas públicas abrem direto na aba de cadastro.
+    if (this.route.snapshot.queryParamMap.get('modo') === 'cadastro') this.mode.set('signup');
     if (this.route.snapshot.queryParamMap.get('conta') === 'excluida') {
       this.info.set('Sua conta e todos os seus dados foram excluídos.');
       // Na volta da exclusão, os campos não vêm preenchidos com a conta de demonstração.
