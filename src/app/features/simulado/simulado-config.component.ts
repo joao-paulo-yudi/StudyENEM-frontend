@@ -1,9 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 import { AttemptsApi } from '../../core/api/attempts.api';
+import { QuestionsApi } from '../../core/api/questions.api';
 import { ExamConfig, ExamStateService } from '../../core/exam/exam-state.service';
 import { apiErrorMessage } from '../../core/http/api-error';
-import { AreaCode, ForeignLanguage } from '../../core/models';
+import { AreaCode, EditionDto, ForeignLanguage } from '../../core/models';
 import { AREA_LIST, getAreaByCode } from '../../core/utils/areas';
 import { SECONDS_PER_QUESTION, formatDuration } from '../../core/utils/format';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
@@ -21,6 +24,11 @@ export class SimuladoConfigComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private examState = inject(ExamStateService);
 
+  /** Edições do ENEM no banco, da mais recente para a mais antiga, com as línguas estrangeiras de cada uma. */
+  readonly editions = toSignal(inject(QuestionsApi).catalog().pipe(map(c => c.editions), catchError(() => of([] as EditionDto[]))),
+    { initialValue: [] as EditionDto[] });
+  readonly years = computed(() => this.editions().map(e => e.year));
+
   readonly areas = AREA_LIST;
   readonly languages: { id: ForeignLanguage; label: string }[] = [
     { id: 'ingles', label: 'Inglês' },
@@ -33,6 +41,8 @@ export class SimuladoConfigComponent implements OnInit {
   count = signal(10);
   language = signal<ForeignLanguage>('ingles');
   timer = signal(true);
+  /** 0 = todas as edições (sorteio). */
+  year = signal(0);
   loading = signal(false);
   error = signal('');
 
@@ -43,6 +53,11 @@ export class SimuladoConfigComponent implements OnInit {
   });
   areaConfig = computed(() => getAreaByCode(this.areaCode()));
   showLanguage = computed(() => this.mode() === 'geral' || this.areaCode() === 'LC');
+  /** Línguas com as questões 1 a 5 na edição escolhida (todas, no sorteio entre as edições). */
+  availableLanguages = computed<ForeignLanguage[]>(() =>
+    this.editions().find(e => e.year === this.year())?.foreignLanguages ?? this.languages.map(l => l.id));
+  missingLanguageLabel = computed(() =>
+    this.languages.find(l => !this.availableLanguages().includes(l.id))?.label.toLowerCase() ?? '');
   timeLimit = computed(() => formatDuration(this.count() * SECONDS_PER_QUESTION));
   canStart = computed(() => !this.loading() && (this.mode() === 'geral' || !!this.areaCode() || !!this.topic()));
 
@@ -71,6 +86,13 @@ export class SimuladoConfigComponent implements OnInit {
     this.keepCountAvailable();
   }
 
+  setYear(year: number) {
+    this.year.set(year);
+    // A edição pode não ter as questões da língua escolhida (as de inglês de 2017 a 2021, por exemplo).
+    const available = this.availableLanguages();
+    if (available.length && !available.includes(this.language())) this.language.set(available[0]);
+  }
+
   clearTopic() {
     this.topic.set(null);
     this.keepCountAvailable();
@@ -81,10 +103,12 @@ export class SimuladoConfigComponent implements OnInit {
   }
 
   countHint(n: number): string {
-    if (n === 180) return 'Prova completa, os dois dias';
+    if (n === 180) return this.year() ? `Prova completa do ENEM ${this.year()}, os dois dias` : '45 questões de cada área, sorteadas entre as edições';
     if (n === 90) return 'Um dia de prova';
     return 'Cerca de ' + formatDuration(n * SECONDS_PER_QUESTION);
   }
+
+  yearLabel = computed(() => this.year() ? `ENEM ${this.year()}` : 'Todas as edições');
 
   /** Rótulo do modo no resumo. */
   modeLabel = computed(() => this.topic() ? 'Treino de conteúdo' : this.mode() === 'foco' ? 'Foco em uma área' : 'Simulado geral');
@@ -103,6 +127,7 @@ export class SimuladoConfigComponent implements OnInit {
       count: this.count(),
       foreignLanguage: this.language(),
       timed: this.timer(),
+      year: this.year() || undefined,
     };
 
     this.attempts.start({
@@ -112,6 +137,7 @@ export class SimuladoConfigComponent implements OnInit {
       topicId: config.topicId,
       foreignLanguage: config.foreignLanguage,
       timed: config.timed,
+      year: config.year,
     }).subscribe({
       next: response => {
         this.examState.start(config, response);

@@ -4,7 +4,9 @@ import { AreaCode, ForeignLanguage } from './common.models';
 export interface TopicDto { id: number; name: string; questionCount: number; }
 export interface SubjectDto { id: number; name: string; topics: TopicDto[]; }
 export interface AreaCatalogDto { id: number; code: AreaCode; name: string; questionCount: number; subjects: SubjectDto[]; }
-export interface QuestionCatalogDto { years: number[]; areas: AreaCatalogDto[]; }
+/** Edição do ENEM no banco e as línguas estrangeiras (questões 1 a 5) que ela tem. */
+export interface EditionDto { year: number; foreignLanguages: ForeignLanguage[]; }
+export interface QuestionCatalogDto { years: number[]; editions: EditionDto[]; areas: AreaCatalogDto[]; }
 
 export interface AlternativeDto { letter: string; text: string; }
 

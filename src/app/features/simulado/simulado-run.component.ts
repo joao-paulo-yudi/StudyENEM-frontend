@@ -78,7 +78,8 @@ export class SimuladoRunComponent implements OnInit, OnDestroy {
     if (!c) return '';
     if (c.topicName) return `Treino · ${c.topicName}`;
     if (c.mode === 'foco') return `Foco · ${areaShort(c.areaCode)}`;
-    return this.total() === 180 ? 'Prova completa' : 'Simulado geral';
+    if (c.year && c.count >= 180) return `ENEM ${c.year} · prova completa`;
+    return c.year ? `Simulado geral · ENEM ${c.year}` : 'Simulado geral';
   });
 
   ngOnInit() {

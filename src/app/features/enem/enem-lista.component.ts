@@ -1,8 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { PublicQuestionsApi } from '../../core/api/public-questions.api';
 import { PublicQuestionSummaryDto } from '../../core/models';
 import { AREA_LIST, areaInk, areaSoft } from '../../core/utils/areas';
@@ -11,8 +12,8 @@ import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 /**
- * Lista pública das questões de uma prova (/enem/2022), por área. Sem ano na rota (/enem), abre a
- * prova mais recente.
+ * Lista pública das questões de uma prova (/enem/2022), por área, com links para as outras edições.
+ * Sem ano na rota (/enem), abre a prova mais recente.
  */
 @Component({
   selector: 'app-enem-lista',
@@ -27,6 +28,8 @@ export class EnemListaComponent {
   private title = inject(Title);
 
   readonly year = signal<number | null>(null);
+  /** Edições disponíveis, da mais recente para a mais antiga. */
+  readonly years = toSignal(this.api.years().pipe(catchError(() => of([] as number[]))), { initialValue: [] as number[] });
   readonly questions = signal<PublicQuestionSummaryDto[] | null>(null);
   readonly loadError = signal(false);
   readonly languageSuffix = languageSuffix;

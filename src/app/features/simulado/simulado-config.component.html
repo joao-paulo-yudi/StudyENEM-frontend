@@ -51,6 +51,23 @@
         </section>
       }
 
+      <!-- Edição -->
+      @if (years().length > 1) {
+        <section class="setting" aria-labelledby="lbl-year">
+          <h2 class="setting-label" id="lbl-year">Edição do ENEM</h2>
+          <select id="sim-year" class="select" aria-labelledby="lbl-year" [value]="year()" (change)="setYear(+$any($event.target).value)">
+            <option value="0">Todas as edições (sorteio)</option>
+            @for (y of years(); track y) {
+              <option [value]="y">ENEM {{ y }}</option>
+            }
+          </select>
+          <p class="setting-hint">
+            @if (year()) { Só questões da prova de {{ year() }}. Com 180 questões, a prova inteira, na ordem do caderno. }
+            @else { As questões são sorteadas entre as provas de {{ years()[years().length - 1] }} a {{ years()[0] }}. }
+          </p>
+        </section>
+      }
+
       <!-- Quantidade -->
       <section class="setting" aria-labelledby="lbl-count">
         <h2 class="setting-label" id="lbl-count">Número de questões</h2>
@@ -71,10 +88,14 @@
           <h2 class="setting-label" id="lbl-lang">Língua estrangeira</h2>
           <div class="segmented segmented-fill" role="group" aria-labelledby="lbl-lang">
             @for (l of languages; track l.id) {
-              <button type="button" [attr.aria-pressed]="language() === l.id" (click)="language.set(l.id)">{{ l.label }}</button>
+              <button type="button" [attr.aria-pressed]="language() === l.id" [disabled]="!availableLanguages().includes(l.id)"
+                      (click)="language.set(l.id)">{{ l.label }}</button>
             }
           </div>
-          <p class="setting-hint">Como no ENEM, as questões 1 a 5 de Linguagens são da língua escolhida.</p>
+          <p class="setting-hint">
+            Como no ENEM, as questões 1 a 5 de Linguagens são da língua escolhida.
+            @if (missingLanguageLabel()) { As de {{ missingLanguageLabel() }} do ENEM {{ year() }} não estão no banco: não há fonte pública com o texto delas. }
+          </p>
         </section>
       }
 
@@ -107,6 +128,7 @@
             </dd>
           </div>
         }
+        <div><dt>Edição</dt><dd>{{ yearLabel() }}</dd></div>
         <div><dt>Questões</dt><dd class="num">{{ count() }}</dd></div>
         <div><dt>Tempo</dt><dd>{{ timer() ? timeLimit() : 'sem limite' }}</dd></div>
       </dl>

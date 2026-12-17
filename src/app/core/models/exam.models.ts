@@ -6,6 +6,8 @@ export interface StartAttemptDto {
   mode: 'geral' | 'foco'; count: number;
   areaCode?: AreaCode; topicId?: number;
   foreignLanguage: ForeignLanguage; timed: boolean;
+  /** Edição do ENEM; sem ela, as questões são sorteadas entre todas. */
+  year?: number;
 }
 export interface ExamQuestionDto {
   id: number; year: number; number: number;

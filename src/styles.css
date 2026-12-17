@@ -253,8 +253,9 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
   background: transparent; color: var(--ink-2); font-size: 13.5px; font-weight: 600;
   transition: background-color .2s var(--ease), color .2s, box-shadow .2s, transform .15s;
 }
-.segmented button:hover { color: var(--ink); }
-.segmented button:active { transform: scale(.95); }
+.segmented button:not(:disabled):hover { color: var(--ink); }
+.segmented button:not(:disabled):active { transform: scale(.95); }
+.segmented button:disabled { color: var(--muted); cursor: not-allowed; text-decoration: line-through; }
 .segmented button[aria-pressed="true"], .segmented button.active {
   background: var(--navy); color: #fff; font-weight: 650;
 }
