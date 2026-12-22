@@ -7,6 +7,7 @@ import { catchError } from 'rxjs/operators';
 import { MaterialsApi } from '../../core/api/materials.api';
 import { MaterialSummaryDto } from '../../core/models';
 import { AREA_LIST, areaInk, areaSoft } from '../../core/utils/areas';
+import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
 interface UnitGroup { unit: string; materials: MaterialSummaryDto[]; }
@@ -34,7 +35,7 @@ function groupBy<T>(items: T[], key: (item: T) => string): [string, T[]][] {
 @Component({
   selector: 'app-materiais-lista',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [AdSlotComponent, RouterLink, IconComponent],
   templateUrl: './materiais-lista.component.html',
   styleUrl: './materiais-lista.component.css',
 })

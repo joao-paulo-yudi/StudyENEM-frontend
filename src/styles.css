@@ -260,6 +260,17 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
   background: var(--navy); color: #fff; font-weight: 650;
 }
 
+/* Chips que rolam na horizontal no celular, em vez de quebrar em várias linhas. */
+@media (max-width: 720px) {
+  .chips-scroll {
+    flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .chips-scroll button { flex: none; white-space: nowrap; }
+  .section-head-stack { flex-direction: column; align-items: stretch; }
+}
+
 /* Variante que ocupa a largura toda com botões iguais (celular). */
 .segmented-fill { display: flex; flex-wrap: nowrap; width: 100%; }
 .segmented-fill button { flex: 1 1 0; min-width: 0; padding: 0 6px; }
@@ -286,6 +297,7 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
   transform: scaleX(0); transition: transform .3s var(--ease);
 }
 .tab[aria-selected="true"]::after { transform: scaleX(1); }
+@media (max-width: 420px) { .tab { padding: 12px 10px; font-size: 13.5px; } }
 .tab-count {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
   border-radius: 999px; background: var(--brand-soft); color: var(--brand-ink); font-size: 11.5px; font-weight: 700;
@@ -443,6 +455,17 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
 .lesson .callout-note { background: var(--info-soft); border-color: var(--navy-3); }
 .lesson .callout-tip { background: var(--hl-soft); border-color: var(--hl); }
 .lesson .callout-warn { background: var(--danger-soft); border-color: var(--danger); }
+.lesson .answers { margin: 6px 0 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); }
+.lesson .answers summary {
+  cursor: pointer; padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--brand-ink);
+  list-style: none; display: flex; align-items: center; gap: 8px; border-radius: var(--radius-sm);
+}
+.lesson .answers summary::-webkit-details-marker { display: none; }
+.lesson .answers summary::before { content: '▸'; transition: transform .2s var(--ease); }
+.lesson .answers[open] summary::before { transform: rotate(90deg); }
+.lesson .answers summary:hover { background: var(--surface-2); }
+.lesson .answers-body { padding: 2px 14px 12px; font-size: 15px; }
+.lesson .answers-body p:last-child { margin-bottom: 0; }
 .opt-text .md-img, .q-option-text .md-img { max-height: 220px; }
 
 /* ── Diálogos ─────────────────────────────────────────────── */

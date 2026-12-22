@@ -13,6 +13,11 @@ const FONT = { family: 'Inter Variable, Inter, system-ui, sans-serif', size: 11 
 
 /** Entrada dos gráficos: a linha cresce a partir da base. */
 const ANIMATION = { duration: 900, easing: 'easeOutQuart' } as const;
+/**
+ * Só a altura anima. Sem isto o Chart.js também anima a posição horizontal dos pontos a partir da borda
+ * esquerda, e a linha aparece espremida num canto antes de se espalhar.
+ */
+const ANIMATIONS = { x: { duration: 0 } } as const;
 
 /** Preenchimento liso e translúcido sob a linha. */
 const ORANGE_FILL = 'rgba(242, 107, 58, 0.12)';
@@ -70,6 +75,7 @@ export function buildEvolutionChart(attempts: AttemptSummaryDto[]): {
     responsive: true,
     maintainAspectRatio: false,
     animation: ANIMATION,
+    animations: ANIMATIONS,
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { display: false },
@@ -139,6 +145,7 @@ export function buildAreaEvolutionChart(attempts: AttemptSummaryDto[], metric: E
     responsive: true,
     maintainAspectRatio: false,
     animation: ANIMATION,
+    animations: ANIMATIONS,
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: MUTED, font: FONT, padding: 14 } },
@@ -191,6 +198,7 @@ export function buildAreaRadarChart(byArea: AreaPerformanceDto[]): {
     responsive: true,
     maintainAspectRatio: false,
     animation: ANIMATION,
+    animations: ANIMATIONS,
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -252,6 +260,7 @@ export function buildSkillTimelineChart(timeline: SkillTimelinePointDto[], skill
     responsive: true,
     maintainAspectRatio: false,
     animation: ANIMATION,
+    animations: ANIMATIONS,
     interaction: { mode: 'index', intersect: false },
     plugins: {
       legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: MUTED, font: FONT, padding: 14 } },
@@ -273,7 +282,7 @@ export function buildSkillTimelineChart(timeline: SkillTimelinePointDto[], skill
         // A linha do zero (o esperado) fica mais forte que o resto da grade.
         grid: { color: (ctx) => ctx.tick.value === 0 ? NAVY : GRID, lineWidth: (ctx) => ctx.tick.value === 0 ? 1.5 : 1 },
         border: { display: false },
-        title: { display: true, text: 'pontos percentuais vs. esperado', color: MUTED, font: FONT },
+        title: { display: true, text: 'p.p. vs. esperado', color: MUTED, font: FONT },
       },
       x: { ticks: { color: MUTED, font: FONT }, grid: { display: false }, border: { display: false } },
     },

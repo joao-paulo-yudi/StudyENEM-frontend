@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { PerformanceApi } from '../../core/api/performance.api';
 import { FoundationalSkillResultDto, Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/models';
 import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
-import { formatMinutes, formatNumber, scoreColor } from '../../core/utils/format';
+import { formatMinutes, formatNumber, formatSigned, scoreColor } from '../../core/utils/format';
 import { IconComponent, IconName } from '../../shared/ui/icon/icon.component';
 import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 
@@ -46,6 +46,16 @@ export class PlanoComponent implements OnInit {
     return this.filter() === 'todos' ? items : items.filter(i => i.priority === this.filter());
   });
 
+  /** Quantos conteúdos aparecem: a lista começa curta para o aluno focar no topo do plano. */
+  readonly pageSize = 10;
+  private shown = signal(this.pageSize);
+  visible = computed(() => this.filtered().slice(0, this.shown()));
+  hiddenCount = computed(() => Math.max(0, this.filtered().length - this.shown()));
+  readonly Math = Math;
+
+  setFilter(f: 'todos' | Priority) { this.filter.set(f); this.shown.set(this.pageSize); }
+  showMore() { this.shown.update(n => n + this.pageSize); }
+
   /** Horas de estudo sugeridas pelo cronograma da semana. */
   weekHours = computed(() => {
     const minutes = (this.data()?.schedule ?? []).reduce((total, day) => total + day.totalMinutes, 0);
@@ -58,11 +68,7 @@ export class PlanoComponent implements OnInit {
 
   ngOnInit() {
     this.performance.studyPlan().subscribe({
-      next: d => {
-        this.data.set(d);
-        // O primeiro conteúdo já abre com as recomendações à vista.
-        if (d.items.length) this.expanded.set(new Set([d.items[0].topicId]));
-      },
+      next: d => this.data.set(d),
       error: () => this.loadError.set(true),
     });
   }
@@ -83,8 +89,22 @@ export class PlanoComponent implements OnInit {
       .filter(g => g.resources.length > 0);
   }
 
-  videoCount(item: StudyPlanItemDto) { return item.resources.filter(r => r.kind === 'video').length; }
-  exerciseCount(item: StudyPlanItemDto) { return item.resources.filter(r => r.kind !== 'video').length; }
+  /** Resumo das fontes no botão, ex.: "aula + 4 vídeos + 4 links". */
+  sourcesLabel(item: StudyPlanItemDto) {
+    const videos = item.resources.filter(r => r.kind === 'video').length;
+    const links = item.resources.length - videos;
+    return [
+      item.material ? 'aula' : '',
+      videos ? `${videos} ${videos === 1 ? 'vídeo' : 'vídeos'}` : '',
+      links ? `${links} ${links === 1 ? 'link' : 'links'}` : '',
+    ].filter(Boolean).join(' + ');
+  }
+
+  /** Erros e respostas no conteúdo, ex.: "16 erros em 16 questões". */
+  evidence(item: StudyPlanItemDto) {
+    const wrong = item.attempts - Math.round(item.attempts * item.mastery / 100);
+    return `${wrong} ${wrong === 1 ? 'erro' : 'erros'} em ${item.attempts} ${item.attempts === 1 ? 'questão' : 'questões'}`;
+  }
 
   private go(route: string) { this.router.navigate(['/' + route]); }
 
@@ -110,7 +130,7 @@ export class PlanoComponent implements OnInit {
 
   /** Habilidades com dificuldade aparecem antes das que só pedem atenção. */
   skillClass(s: FoundationalSkillResultDto) { return s.status === 'dificuldade' ? 'prio-high' : 'prio-mid'; }
-  signed(gap: number) { return `${gap > 0 ? '+' : ''}${formatNumber(gap, 0)}`; }
+  signed(gap: number) { return formatSigned(gap); }
 
   readonly resourceIcons: Record<ResourceKind, IconName> = { video: 'play', exercicio: 'task', material: 'doc' };
 

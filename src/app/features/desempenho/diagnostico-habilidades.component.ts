@@ -4,7 +4,7 @@ import { PerformanceApi } from '../../core/api/performance.api';
 import { buildSkillTimelineChart } from '../../core/charts/charts';
 import { BnccUnitPerformanceDto, DiagnosisDto, FoundationalSkillResultDto, SkillStatus } from '../../core/models';
 import { AREA_LIST, areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
-import { formatNumber } from '../../core/utils/format';
+import { formatNumber, formatSigned } from '../../core/utils/format';
 import { ChartComponent } from '../../shared/chart/chart.component';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 
@@ -83,7 +83,7 @@ export class DiagnosticoHabilidadesComponent implements OnInit {
   /** Treino só com questões que exigem a habilidade. */
   practiceParams(s: FoundationalSkillResultDto) { return { skill: s.code, topicName: s.name }; }
 
-  signed(gap: number) { return `${gap > 0 ? '+' : ''}${formatNumber(gap, 0)}`; }
+  signed(gap: number) { return formatSigned(gap); }
   fmt(value: number, digits = 0) { return formatNumber(value, digits); }
 
   readonly areaShort = areaShort;

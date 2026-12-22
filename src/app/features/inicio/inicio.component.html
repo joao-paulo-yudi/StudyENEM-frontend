@@ -18,7 +18,10 @@
 
   <div class="page landing-body">
     <section aria-labelledby="como-funciona">
-      <h2 id="como-funciona" class="section-title">Como funciona</h2>
+      <div class="section-head">
+        <h2 id="como-funciona" class="section-title">Como funciona</h2>
+        <a class="link link-arrow" routerLink="/como-funciona">Entenda os métodos <app-icon name="arrow-right" [size]="14" /></a>
+      </div>
       <ol class="steps">
         <li class="panel step">
           <span class="step-icon" aria-hidden="true"><app-icon name="exam" [size]="20" /></span>
@@ -29,14 +32,14 @@
         <li class="panel step">
           <span class="step-icon" aria-hidden="true"><app-icon name="chart" [size]="20" /></span>
           <h3>2. Veja o diagnóstico</h3>
-          <p>A correção mostra o aproveitamento por área e por conteúdo, o tempo gasto em cada questão e a nota
-            estimada pela TRI, com a evolução de um simulado para o outro.</p>
+          <p>A correção mostra o aproveitamento por área e por conteúdo, a nota estimada pela TRI e se a dificuldade
+            vem de uma base mais ampla, como ler gráficos, interpretar textos ou fazer contas.</p>
         </li>
         <li class="panel step">
           <span class="step-icon" aria-hidden="true"><app-icon name="plan" [size]="20" /></span>
           <h3>3. Siga o plano de estudos</h3>
-          <p>Os conteúdos em que você mais erra viram prioridade. Para cada um há videoaulas, exercícios e um
-            cronograma semanal que distribui as matérias ao longo dos dias.</p>
+          <p>Os conteúdos em que você mais erra viram prioridade. Para cada um há uma aula da plataforma, videoaulas,
+            exercícios e um cronograma semanal que distribui as matérias ao longo dos dias.</p>
         </li>
       </ol>
     </section>
@@ -82,6 +85,33 @@
             </a>
           </li>
         }
+      </ul>
+    </section>
+
+    <section aria-labelledby="materiais">
+      <div class="section-head">
+        <h2 id="materiais" class="section-title">Aulas para estudar cada conteúdo</h2>
+        <a class="link link-arrow" routerLink="/materiais">Ver as aulas <app-icon name="arrow-right" [size]="14" /></a>
+      </div>
+      <p class="section-sub">
+        Resumos próprios, organizados pela BNCC, com a ideia central, exemplo resolvido, como o assunto cai no ENEM,
+        erros comuns e exercícios com resposta. Abertos para todos, sem cadastro.
+      </p>
+      <ul class="lessons">
+        <li>
+          <a class="panel lesson-card" routerLink="/materiais">
+            <span class="area-icon" aria-hidden="true"><app-icon name="book" [size]="20" /></span>
+            <span><span class="lesson-name">Aulas por conteúdo</span>
+              <span class="lesson-sub">Das quatro áreas, na ordem das unidades temáticas</span></span>
+          </a>
+        </li>
+        <li>
+          <a class="panel lesson-card" routerLink="/materiais" fragment="habilidades">
+            <span class="area-icon" aria-hidden="true"><app-icon name="target" [size]="20" /></span>
+            <span><span class="lesson-name">Habilidades fundamentais</span>
+              <span class="lesson-sub">Leitura de gráficos, interpretação, contas e argumentação</span></span>
+          </a>
+        </li>
       </ul>
     </section>
 

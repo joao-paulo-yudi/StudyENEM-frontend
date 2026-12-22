@@ -42,8 +42,18 @@
   .lesson-aside { position: sticky; top: 20px; align-self: start; order: 2; }
   .lesson-title { font-size: 34px; }
 }
-@media (max-width: 960px) {
-  .lesson-aside { order: -1; }
-  .lesson-layout { display: flex; flex-direction: column; }
-  .bncc { display: none; }
+/* No celular o sumário fica recolhido logo abaixo do título, e a coluna lateral some. */
+.toc-mobile { margin: 16px 0 8px; padding: 0; }
+.toc-mobile summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; padding: 12px 16px;
+  font-size: 14px; font-weight: 700;
 }
+.toc-mobile summary::-webkit-details-marker { display: none; }
+.toc-mobile summary::after { content: '▾'; margin-left: auto; color: var(--muted); transition: transform .2s var(--ease); }
+.toc-mobile[open] summary::after { transform: rotate(180deg); }
+.toc-mobile ol { list-style: none; padding: 0 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.toc-mobile a { display: block; padding: 7px 8px; border-radius: 6px; color: var(--ink-2); font-size: 14px; }
+.toc-mobile a:hover { background: var(--surface-2); color: var(--brand-ink); }
+
+@media (min-width: 961px) { .toc-mobile { display: none; } }
+@media (max-width: 960px) { .lesson-aside { display: none; } }

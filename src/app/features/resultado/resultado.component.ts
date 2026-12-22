@@ -26,10 +26,10 @@ export class ResultadoComponent implements OnInit {
   tab = signal<Tab>('areas');
 
   readonly tabs: { id: Tab; label: string }[] = [
-    { id: 'areas', label: 'Por área' },
-    { id: 'conteudos', label: 'Por conteúdo' },
+    { id: 'areas', label: 'Áreas' },
+    { id: 'conteudos', label: 'Conteúdos' },
     { id: 'gabarito', label: 'Gabarito' },
-    { id: 'sugestoes', label: 'O que revisar' },
+    { id: 'sugestoes', label: 'Revisar' },
   ];
 
   wrong = computed(() => {

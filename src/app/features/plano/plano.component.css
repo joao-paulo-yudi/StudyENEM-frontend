@@ -47,7 +47,7 @@
 .task-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 
 .toggle {
-  display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 6px 12px 6px 8px;
+  display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 6px 10px 6px 12px; text-align: left;
   background: var(--brand-soft); border: none; border-radius: 999px; cursor: pointer;
   font: inherit; font-size: 13px; font-weight: 650; color: var(--brand-ink);
   transition: background-color .2s, transform .15s var(--ease);
@@ -55,6 +55,8 @@
 .toggle:hover { background: #FFE5D6; }
 .toggle:active { transform: scale(.97); }
 .toggle .muted { color: #8A4A2A; font-weight: 550; }
+.more { display: flex; justify-content: center; margin-top: 12px; }
+.more .btn { display: inline-flex; align-items: center; gap: 6px; }
 .toggle app-icon { transition: transform .3s var(--ease); }
 
 .resources { margin: 14px 0 0; display: flex; flex-direction: column; gap: 16px; }

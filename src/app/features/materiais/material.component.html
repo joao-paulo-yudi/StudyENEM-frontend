@@ -14,7 +14,7 @@
         <span>Habilidades fundamentais</span>
       } @else {
         <span>{{ areaShort(info()!.areaCode) }}</span>
-        @if (info()!.subject) { <span aria-hidden="true">/</span><span>{{ info()!.subject }}</span> }
+        @if (info()!.subject && info()!.subject !== areaShort(info()!.areaCode)) { <span aria-hidden="true">/</span><span>{{ info()!.subject }}</span> }
       }
     </nav>
 
@@ -33,6 +33,17 @@
           <h1 class="lesson-title">{{ info()!.title }}</h1>
           <p class="lesson-lead">{{ info()!.summary }}</p>
         </header>
+
+        @if (headings().length) {
+          <details class="toc-mobile panel">
+            <summary>Nesta aula <span class="muted">· {{ headings().length }} seções</span></summary>
+            <ol>
+              @for (h of headings(); track h.id) {
+                <li><a [href]="'#' + h.id" (click)="$event.preventDefault(); jump(h.id)">{{ h.text }}</a></li>
+              }
+            </ol>
+          </details>
+        }
 
         <div class="lesson" [innerHTML]="html()"></div>
 
@@ -70,6 +81,8 @@
             </a>
           }
         </nav>
+
+        <app-ad-slot screen="material" />
       </article>
 
       <aside class="lesson-aside">

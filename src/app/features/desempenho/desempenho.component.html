@@ -135,7 +135,7 @@
                     </span>
                   </td>
                   <td class="num" data-label="Nota TRI">
-                    @if (a.tri) { <strong>{{ fmt(a.tri.score) }}</strong> <span class="muted">± {{ fmt(a.tri.standardError) }}</span> }
+                    @if (a.tri) { <strong>{{ fmt(a.tri.score) }}</strong> <span class="muted">&nbsp;± {{ fmt(a.tri.standardError) }}</span> }
                     @else { <span class="muted">–</span> }
                   </td>
                   <td class="num" data-label="Tempo médio">{{ duration(a.averageTimeSeconds) }}</td>

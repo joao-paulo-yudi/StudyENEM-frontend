@@ -79,10 +79,17 @@
           <div class="train">
             <p>Quer treinar <strong>{{ qq.topic }}</strong>? Faça um simulado só com questões desse conteúdo e veja sua
               nota estimada pela TRI.</p>
-            <button type="button" class="btn btn-primary" (click)="train()">
-              {{ session.isLoggedIn ? 'Treinar este conteúdo' : 'Criar conta grátis e treinar' }}
-              <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
-            </button>
+            <div class="train-actions">
+              <button type="button" class="btn btn-primary" (click)="train()">
+                {{ session.isLoggedIn ? 'Treinar este conteúdo' : 'Criar conta grátis e treinar' }}
+                <app-icon name="arrow-right" [size]="16" [stroke]="2.2" />
+              </button>
+              @if (qq.topicCode) {
+                <a class="btn btn-secondary" [routerLink]="['/materiais', qq.topicCode]" [attr.aria-label]="'Estudar a aula sobre ' + qq.topic">
+                  <app-icon name="book" [size]="16" /> Estudar a aula
+                </a>
+              }
+            </div>
           </div>
         </section>
 

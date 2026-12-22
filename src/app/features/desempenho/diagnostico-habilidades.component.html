@@ -176,12 +176,12 @@
       <!-- Unidades temáticas da BNCC -->
       @if (d.byBnccUnit.length) {
         <section class="section">
-          <div class="section-head">
+          <div class="section-head section-head-stack">
             <div>
               <h2 class="section-title">Por unidade temática da BNCC</h2>
               <p class="section-sub">Aproveitamento nos grandes blocos de cada componente curricular</p>
             </div>
-            <div class="segmented" role="group" aria-label="Filtrar por área">
+            <div class="segmented chips-scroll" role="group" aria-label="Filtrar por área">
               <button type="button" [attr.aria-pressed]="unitArea() === 'todas'" (click)="unitArea.set('todas')">Todas</button>
               @for (a of unitAreas(); track a.code) {
                 <button type="button" [attr.aria-pressed]="unitArea() === a.code" (click)="unitArea.set(a.code)">{{ a.short }}</button>
@@ -189,14 +189,14 @@
             </div>
           </div>
           <div class="panel panel-flush table-scroll">
-            <table class="table table-stack">
+            <table class="table table-stack" [class.one-area]="unitArea() !== 'todas'">
               <thead>
                 <tr><th scope="col">Unidade temática</th><th scope="col">Área</th><th scope="col" class="num">Acertos</th><th scope="col">Aproveitamento</th></tr>
               </thead>
               <tbody>
                 @for (u of units(); track u.areaCode + u.unit) {
                   <tr>
-                    <td><div class="cell-title">{{ u.unit }}</div><div class="cell-sub">{{ u.topics }} {{ u.topics === 1 ? 'conteúdo' : 'conteúdos' }} respondidos</div></td>
+                    <td><div class="cell-title">{{ u.unit }}</div><div class="cell-sub">{{ u.topics }} {{ u.topics === 1 ? 'conteúdo respondido' : 'conteúdos respondidos' }}</div></td>
                     <td data-label="Área"><span class="area-cell"><span class="area-badge" [style.background]="areaSoft(u.areaCode)" [style.color]="areaInk(u.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(u.areaCode)" [size]="15" [stroke]="2" /></span>{{ areaShort(u.areaCode) }}</span></td>
                     <td class="num" data-label="Acertos">{{ u.correct }}/{{ u.total }}</td>
                     <td data-label="Aproveitamento">

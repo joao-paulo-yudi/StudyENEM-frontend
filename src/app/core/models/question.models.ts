@@ -21,4 +21,6 @@ export interface QuestionBankItemDto {
   /** Dificuldade do item (parâmetro b do INEP) na escala do ENEM. */
   triDifficulty: number | null;
   triExclusionReason: string | null;
+  /** Código do objeto de conhecimento na BNCC, que é também o endereço da aula (/materiais/MAT-POR). */
+  topicCode?: string | null;
 }
