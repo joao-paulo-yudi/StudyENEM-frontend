@@ -231,17 +231,19 @@
         dos parâmetros da TRI: o chute é a chance de acerto de alguém um desvio-padrão abaixo da média, P(θ = −1), e o
         deslize é a chance de erro de alguém um desvio-padrão acima, 1 − P(θ = +1). Assim, acertar uma questão difícil
         aumenta mais o domínio do que acertar uma fácil, e errar uma fácil derruba mais do que errar uma difícil.
+        Chute e deslize ficam limitados a 0,3: acima disso, errar passaria a ser compatível com dominar, um problema
+        conhecido do BKT (Baker; Corbett; Aleven, 2008). Com o limite, errar sempre nunca aumenta o domínio.
       </p>
       <p>
-        O modelo também considera o <strong>esquecimento</strong>: sem prática, o domínio volta aos poucos para o valor
-        inicial, com meia-vida de 90 dias. Conteúdos com menos de 3 respostas aparecem marcados como “poucas respostas”,
+        O modelo também considera o <strong>esquecimento</strong>: sem prática, um domínio acima do valor inicial volta
+        aos poucos para ele, com meia-vida de 90 dias. Um domínio baixo não sobe só porque o tempo passou. Conteúdos com menos de 3 respostas aparecem marcados como “poucas respostas”,
         porque a estimativa ainda depende mais do valor inicial do que do seu desempenho.
       </p>
 
       <!-- 7. Plano -->
       <h2 id="plano">Do diagnóstico ao plano de estudos</h2>
       <ul>
-        <li><strong>Prioridade:</strong> domínio abaixo de 40% é prioridade alta; abaixo de 70%, média; acima disso, baixa.</li>
+        <li><strong>Prioridade:</strong> domínio abaixo de 40% é prioridade alta; abaixo de 70%, média; acima disso, baixa. Com menos de 3 respostas, o conteúdo fica no máximo em prioridade média. A lista segue a prioridade e, dentro de cada faixa, o menor domínio vem primeiro.</li>
         <li><strong>Tempo e quantidade de questões</strong> sugeridos crescem com a necessidade (1 − domínio).</li>
         <li><strong>Material da plataforma:</strong> cada conteúdo do plano tem uma aula própria, escrita para o ENEM, com ideia central, exemplo resolvido, erros comuns e resumo. Continuam disponíveis as indicações de fontes gratuitas (videoaulas e exercícios).</li>
         <li><strong>Habilidades fundamentais:</strong> até duas habilidades com dificuldade entram no cronograma semanal como tarefas de “praticar”, com a aula da habilidade e um treino que mistura questões de várias áreas.</li>
@@ -320,6 +322,7 @@
       <h2 id="referencias">Referências</h2>
       <ul class="refs">
         <li>BRASIL. Ministério da Educação. <em>Base Nacional Comum Curricular: Ensino Médio</em>. Brasília: MEC, 2018.</li>
+        <li>BAKER, R. S. J. d.; CORBETT, A. T.; ALEVEN, V. More accurate student modeling through contextual estimation of slip and guess probabilities in Bayesian knowledge tracing. In: <em>ITS 2008</em>. Springer, 2008. p. 406–415.</li>
         <li>CORBETT, A. T.; ANDERSON, J. R. Knowledge tracing: modeling the acquisition of procedural knowledge. <em>User Modeling and User-Adapted Interaction</em>, v. 4, p. 253–278, 1995.</li>
         <li>DAVIS, F. D. Perceived usefulness, perceived ease of use, and user acceptance of information technology. <em>MIS Quarterly</em>, v. 13, n. 3, p. 319–340, 1989.</li>
         <li>ELIAS, T. <em>Learning Analytics: definitions, processes and potential</em>. 2011.</li>
