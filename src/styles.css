@@ -416,6 +416,33 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
 .md .md-heading { margin-top: 4px; }
 .md strong { font-weight: 600; }
 .md-img { max-width: 100%; height: auto; vertical-align: middle; border-radius: 6px; }
+
+/* Aulas dos materiais (/materiais/:codigo): HTML gerado por shared/markdown/lesson-markdown.ts. */
+.lesson { color: var(--ink-2); font-size: 16px; line-height: 1.72; max-width: 72ch; }
+.lesson h2 { color: var(--ink); font-size: 21px; font-weight: 750; letter-spacing: -.02em; line-height: 1.25; margin: 36px 0 10px; scroll-margin-top: 16px; }
+.lesson h3 { color: var(--ink); font-size: 17px; font-weight: 700; margin: 24px 0 8px; }
+.lesson h4 { color: var(--ink); font-size: 15px; font-weight: 700; margin: 18px 0 6px; }
+.lesson p { margin: 0 0 14px; }
+.lesson ul, .lesson ol { padding-left: 22px; margin: 0 0 14px; }
+.lesson li { margin-bottom: 6px; }
+.lesson li > ul, .lesson li > ol { margin: 6px 0 4px; }
+.lesson li > ul > li::marker { font-weight: 400; }
+.lesson .li-tail { display: block; margin-top: 4px; }
+.lesson li::marker { color: var(--brand-ink); font-weight: 700; }
+.lesson strong { color: var(--ink); font-weight: 650; }
+.lesson a { color: var(--brand-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(168, 53, 10, .3); }
+.lesson code { font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: var(--ink); white-space: nowrap; }
+.lesson hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+.lesson .table-wrap { overflow-x: auto; margin: 4px 0 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.lesson table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; }
+.lesson th { text-align: left; font-weight: 650; color: var(--ink); background: var(--surface-2); padding: 9px 12px; border-bottom: 1px solid var(--line-strong); }
+.lesson td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.lesson tr:last-child td { border-bottom: 0; }
+.lesson .callout { margin: 6px 0 18px; padding: 12px 16px; border-radius: var(--radius-sm); border-left: 4px solid; font-size: 15px; }
+.lesson .callout p:last-child, .lesson .callout ul:last-child { margin-bottom: 0; }
+.lesson .callout-note { background: var(--info-soft); border-color: var(--navy-3); }
+.lesson .callout-tip { background: var(--hl-soft); border-color: var(--hl); }
+.lesson .callout-warn { background: var(--danger-soft); border-color: var(--danger); }
 .opt-text .md-img, .q-option-text .md-img { max-height: 220px; }
 
 /* ── Diálogos ─────────────────────────────────────────────── */

@@ -2,7 +2,10 @@
   <header class="page-head">
     <div>
       <h1 class="page-title">Plano de estudos</h1>
-      <p class="page-sub">Conteúdos ordenados pelo índice de dificuldade do seu histórico, com videoaulas e exercícios para cada um.</p>
+      <p class="page-sub">
+        Conteúdos ordenados pelo domínio estimado a partir das suas respostas, com uma aula da plataforma, videoaulas e
+        exercícios para cada um, e as habilidades fundamentais que você precisa reforçar.
+      </p>
     </div>
     <a class="btn btn-primary" routerLink="/simulado">Praticar agora <app-icon name="arrow-right" [size]="16" [stroke]="2.2" /></a>
   </header>
@@ -31,7 +34,7 @@
           <span class="stat-icon" aria-hidden="true"><app-icon name="flag" [size]="18" [stroke]="2" /></span>
           <div class="stat-label">Prioridade alta</div>
           <div class="stat-value">{{ d.highPriority }}</div>
-          <div class="stat-note">índice de dificuldade ≥ 0,60</div>
+          <div class="stat-note">domínio estimado abaixo de 40%</div>
         </div>
         <div class="stat">
           <span class="stat-icon" aria-hidden="true"><app-icon name="check" [size]="18" [stroke]="2" /></span>
@@ -46,6 +49,45 @@
           <div class="stat-note">pelo cronograma sugerido</div>
         </div>
       </section>
+
+      @if (d.foundationalSkills.length) {
+        <section class="section skills" aria-labelledby="titulo-habilidades">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="titulo-habilidades">Habilidades a reforçar</h2>
+              <p class="section-sub">
+                Nas questões que exigem estas habilidades, você acerta menos do que o esperado para o seu nível, em qualquer
+                área. Elas entram no cronograma como tarefas de “praticar”.
+              </p>
+            </div>
+            <a class="link-arrow" routerLink="/desempenho" [queryParams]="{ aba: 'habilidades' }">Ver diagnóstico completo</a>
+          </div>
+          <div class="skill-cards">
+            @for (s of d.foundationalSkills; track s.code) {
+              <article class="panel skill-card">
+                <div class="skill-head">
+                  <h3 class="skill-name">{{ s.name }}</h3>
+                  <span [class]="'tag ' + skillClass(s)">{{ s.status }}</span>
+                </div>
+                <p class="skill-nums num">
+                  <strong>{{ fmt(s.observedRate) }}%</strong> de acerto · esperado {{ fmt(s.expectedRate) }}%
+                  <span class="skill-gap">({{ signed(s.gap) }} p.p.)</span>
+                </p>
+                <div class="skill-actions">
+                  @if (s.material) {
+                    <a class="btn btn-secondary btn-sm" [routerLink]="['/materiais', s.material.code]">
+                      <app-icon name="book" [size]="15" /> Estudar · {{ s.material.minutes }} min
+                    </a>
+                  }
+                  <button type="button" class="btn btn-primary btn-sm" (click)="practiceSkill(s.code, s.name)">
+                    <app-icon name="play" [size]="15" /> Praticar
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
 
       <div class="tabs section" role="tablist" aria-label="Plano de estudos">
         <button class="tab" role="tab" [attr.aria-selected]="tab() === 'conteudos'" (click)="tab.set('conteudos')">
@@ -85,22 +127,51 @@
                   <p class="item-meta num">
                     <span><app-icon name="clock" [size]="13" /> {{ duration(item.estimatedMinutes) }} de estudo</span>
                     <span><app-icon name="task" [size]="13" /> {{ item.recommendedQuestions }} questões</span>
-                    <span>Acertos <strong [style.color]="masteryColor(item.mastery)">{{ item.mastery }}%</strong></span>
-                    <span>Dificuldade <strong>{{ fmt(item.difficultyIndex, 2) }}</strong></span>
+                    @if (item.estimatedMastery !== null) {
+                      <span title="Probabilidade estimada de você já dominar o conteúdo, considerando a dificuldade de cada questão e o tempo desde a última prática">
+                        Domínio <strong [style.color]="masteryColor(item.estimatedMastery)">{{ fmt(item.estimatedMastery) }}%</strong>
+                        @if (item.insufficientEvidence) { <span class="few">poucas respostas</span> }
+                      </span>
+                    }
+                    <span>Acertos <strong>{{ item.mastery }}%</strong></span>
+                    <span>Índice de dificuldade <strong>{{ fmt(item.difficultyIndex, 2) }}</strong></span>
                   </p>
                 </div>
-                <button class="btn btn-secondary btn-sm" (click)="train(item)" [attr.aria-label]="'Treinar ' + item.topic">Treinar</button>
+                <div class="item-actions">
+                  @if (item.material) {
+                    <a class="btn btn-ghost btn-sm" [routerLink]="['/materiais', item.material.code]" [attr.aria-label]="'Estudar a aula sobre ' + item.topic">
+                      <app-icon name="book" [size]="15" /> Estudar
+                    </a>
+                  }
+                  <button class="btn btn-secondary btn-sm" (click)="train(item)" [attr.aria-label]="'Treinar ' + item.topic">Treinar</button>
+                </div>
               </div>
 
-              @if (item.resources.length) {
+              @if (hasSources(item)) {
                 <button class="toggle" (click)="toggle(item)" [attr.aria-expanded]="isExpanded(item)">
                   <app-icon [name]="isExpanded(item) ? 'chevron-up' : 'chevron-down'" [size]="15" />
                   {{ isExpanded(item) ? 'Ocultar onde estudar' : 'Onde estudar' }}
-                  <span class="muted">· {{ videoCount(item) }} vídeos, {{ exerciseCount(item) }} links</span>
+                  <span class="muted">· {{ item.material ? 'aula da plataforma, ' : '' }}{{ videoCount(item) }} vídeos, {{ exerciseCount(item) }} links</span>
                 </button>
 
                 @if (isExpanded(item)) {
                   <div class="resources fade-in">
+                    @if (item.material) {
+                      <section class="group">
+                        <h4 class="group-title">Aula do EstudEnem</h4>
+                        <div class="group-list">
+                          <a class="resource resource-own" [routerLink]="['/materiais', item.material.code]">
+                            <span class="resource-icon"><app-icon name="book" [size]="15" /></span>
+                            <span class="resource-text">
+                              <span class="resource-provider">Material da plataforma · {{ item.material.minutes }} min</span>
+                              <span class="resource-title">{{ item.material.title }}</span>
+                              <span class="resource-desc">Ideia central, exemplo resolvido, como cai no ENEM, erros comuns e resumo.</span>
+                            </span>
+                            <app-icon class="resource-arrow" name="arrow-right" [size]="14" />
+                          </a>
+                        </div>
+                      </section>
+                    }
                     @for (group of groups(item); track group.kind) {
                       <section class="group">
                         <h4 class="group-title">{{ group.label }}</h4>
@@ -120,7 +191,9 @@
                         </div>
                       </section>
                     }
-                    <p class="resources-note">Os links abrem a busca por <strong>{{ item.topic }}</strong> dentro de cada fonte.</p>
+                    @if (item.resources.length) {
+                      <p class="resources-note">Os links externos abrem a busca por <strong>{{ item.topic }}</strong> dentro de cada fonte.</p>
+                    }
                   </div>
                 }
               }
@@ -131,8 +204,8 @@
         </ol>
       } @else {
         <p class="intro">
-          Os {{ scheduledTopics() }} conteúdos mais críticos distribuídos na semana, com cerca de duas horas por dia
-          e sem repetir a mesma área no mesmo dia.
+          Os {{ scheduledTopics() }} conteúdos com menor domínio distribuídos na semana, com cerca de duas horas por dia
+          e sem repetir a mesma área no mesmo dia{{ d.foundationalSkills.length ? ', mais o treino das habilidades fundamentais a reforçar' : '' }}.
         </p>
 
         <div class="week fade-in" role="tabpanel">
@@ -150,7 +223,12 @@
                       <div class="task-topic">{{ task.topic }}</div>
                       <div class="task-sub">{{ task.subject }} · {{ duration(task.minutes) }}</div>
                       <div class="task-activity">{{ task.activity }}</div>
-                      <button class="link task-link" (click)="openTask(task)">{{ taskLabels[task.action] }}</button>
+                      <div class="task-links">
+                        <button class="link task-link" (click)="openTask(task)">{{ taskLabels[task.action] }}</button>
+                        @if (task.materialCode) {
+                          <a class="link task-link" [routerLink]="['/materiais', task.materialCode]">Ler a aula</a>
+                        }
+                      </div>
                     </div>
                   </li>
                 }

@@ -27,7 +27,24 @@
 .item-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
 .item-meta span { display: inline-flex; align-items: center; gap: 5px; }
 .item-meta app-icon { color: var(--orange); }
-.item-row > .btn { margin-left: 46px; }
+.item-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: 46px; }
+.item-actions .btn { display: inline-flex; align-items: center; gap: 5px; }
+.few { font-size: 11px; font-weight: 700; color: var(--warn); background: var(--warn-soft); padding: 1px 7px; border-radius: 999px; }
+.resource-own { border-color: #F5C2A8; background: var(--brand-soft); }
+.resource-own .resource-icon { background: var(--brand); color: #fff; }
+
+/* Habilidades fundamentais a reforçar */
+.skills .section-head { align-items: flex-end; }
+.skill-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.skill-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+.skill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.skill-name { font-size: 15px; font-weight: 700; }
+.skill-nums { font-size: 13px; color: var(--ink-2); }
+.skill-nums strong { color: var(--ink); font-size: 15px; }
+.skill-gap { color: var(--danger); font-weight: 700; }
+.skill-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.skill-actions .btn { display: inline-flex; align-items: center; gap: 5px; }
+.task-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 
 .toggle {
   display: inline-flex; align-items: center; gap: 6px; margin: 12px 0 0; padding: 6px 12px 6px 8px;

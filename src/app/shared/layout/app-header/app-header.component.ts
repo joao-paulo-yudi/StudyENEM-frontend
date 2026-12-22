@@ -13,6 +13,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: '/simulado',   label: 'Simulados',        short: 'Simulados',  icon: 'exam' },
   { path: '/desempenho', label: 'Desempenho',       short: 'Desempenho', icon: 'chart' },
   { path: '/plano',      label: 'Plano de estudos', short: 'Plano',      icon: 'plan' },
+  { path: '/materiais',  label: 'Materiais',        short: 'Materiais',  icon: 'book' },
   { path: '/questoes',   label: 'Questões',         short: 'Questões',   icon: 'bank' },
 ];
 

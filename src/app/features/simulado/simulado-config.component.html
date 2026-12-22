@@ -28,11 +28,11 @@
       @if (mode() === 'foco') {
         <section class="setting" aria-labelledby="lbl-area">
           @if (topic(); as t) {
-            <h2 class="setting-label" id="lbl-area">Conteúdo</h2>
+            <h2 class="setting-label" id="lbl-area">{{ t.skill ? 'Habilidade fundamental' : 'Conteúdo' }}</h2>
             <div class="topic">
               <div class="topic-text">
                 <div class="topic-name">{{ t.name }}</div>
-                <div class="setting-hint">Vindo do plano de estudos: só questões desse conteúdo.</div>
+                <div class="setting-hint">{{ t.skill ? 'Questões de todas as áreas que exigem essa habilidade.' : 'Só questões desse conteúdo.' }}</div>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" (click)="clearTopic()">Escolher uma área</button>
             </div>
@@ -118,7 +118,7 @@
       <dl class="summary-list">
         <div><dt>Tipo</dt><dd>{{ modeLabel() }}</dd></div>
         @if (topic(); as t) {
-          <div><dt>Conteúdo</dt><dd class="ellipsis">{{ t.name }}</dd></div>
+          <div><dt>{{ t.skill ? 'Habilidade' : 'Conteúdo' }}</dt><dd class="ellipsis">{{ t.name }}</dd></div>
         } @else if (mode() === 'foco') {
           <div>
             <dt>Área</dt>

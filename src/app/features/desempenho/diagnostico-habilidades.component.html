@@ -1,0 +1,223 @@
+@if (loadError()) {
+  <div class="empty"><p class="empty-title">Não foi possível carregar o diagnóstico</p><p>Tente recarregar a página.</p></div>
+} @else if (!data()) {
+  <div class="loading" role="status">Analisando suas respostas…</div>
+} @else {
+  @if (data(); as d) {
+    <p class="intro">
+      Além do conteúdo, cada questão exige <strong>habilidades fundamentais</strong>: ler um texto longo, interpretar um
+      gráfico, fazer contas, trabalhar com porcentagem. Aqui comparamos os seus acertos nas questões que exigem cada
+      habilidade com os acertos <strong>esperados pela TRI para o seu nível</strong>. Errar mais do que o esperado indica
+      que a dificuldade pode estar na habilidade, e não no conteúdo.
+      <a routerLink="/como-funciona" fragment="habilidades">Como o diagnóstico funciona</a>
+    </p>
+
+    @if (d.answeredQuestions === 0) {
+      <div class="panel empty">
+        <p class="empty-title">Sem respostas para analisar</p>
+        <p>O diagnóstico aparece depois do primeiro simulado.</p>
+        <a class="btn btn-primary" routerLink="/simulado">Fazer um simulado</a>
+      </div>
+    } @else {
+      <section class="stats" aria-label="Resumo do diagnóstico">
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="exam" [size]="18" [stroke]="2" /></span>
+          <div class="stat-label">Questões analisadas</div>
+          <div class="stat-value">{{ fmt(d.answeredQuestions) }}</div>
+          <div class="stat-note">a resposta mais recente de cada uma</div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon icon-bad" aria-hidden="true"><app-icon name="trend-down" [size]="18" [stroke]="2" /></span>
+          <div class="stat-label">Com dificuldade</div>
+          <div class="stat-value">{{ counts().difficulty }}</div>
+          <div class="stat-note">e {{ counts().attention }} pedindo atenção</div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon icon-good" aria-hidden="true"><app-icon name="trend-up" [size]="18" [stroke]="2" /></span>
+          <div class="stat-label">Pontos fortes</div>
+          <div class="stat-value">{{ counts().strength }}</div>
+          <div class="stat-note">acima do esperado para o seu nível</div>
+        </div>
+        <div class="stat">
+          <span class="stat-icon" aria-hidden="true"><app-icon name="target" [size]="18" [stroke]="2" /></span>
+          <div class="stat-label">Habilidades medidas</div>
+          <div class="stat-value">{{ counts().measured }}<small>/{{ counts().total }}</small></div>
+          <div class="stat-note">as demais têm menos de 5 questões</div>
+        </div>
+      </section>
+
+      <!-- Prioridades -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">O que trabalhar primeiro</h2>
+            <p class="section-sub">Habilidades em que você acerta menos do que o esperado para o seu nível</p>
+          </div>
+        </div>
+        @if (d.priorities.length) {
+          <div class="prio-grid">
+            @for (s of d.priorities; track s.code) {
+              <article class="panel prio">
+                <div class="prio-head">
+                  <h3 class="prio-name">{{ s.name }}</h3>
+                  <span class="status" [class]="statusClass(s.status)">{{ s.status }}</span>
+                </div>
+                <div class="prio-nums">
+                  <span><strong class="num">{{ fmt(s.observedRate) }}%</strong> de acerto</span>
+                  <span class="muted">esperado {{ fmt(s.expectedRate) }}%</span>
+                  <span class="gap num st-bad-ink">{{ signed(s.gap) }} p.p.</span>
+                </div>
+                <p class="prio-text">{{ s.explanation }}</p>
+                <div class="prio-actions">
+                  @if (s.material) {
+                    <a class="btn btn-secondary btn-sm" [routerLink]="['/materiais', s.material.code]">
+                      <app-icon name="book" [size]="15" /> Estudar ({{ s.material.minutes }} min)
+                    </a>
+                  }
+                  <a class="btn btn-primary btn-sm" routerLink="/simulado" [queryParams]="practiceParams(s)">
+                    <app-icon name="play" [size]="15" /> Treinar
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="panel empty-soft">
+            <app-icon name="check" [size]="18" [stroke]="2.2" />
+            <p>
+              Nenhuma habilidade abaixo do esperado com segurança estatística. Continue respondendo: quanto mais questões,
+              mais preciso fica o diagnóstico.
+            </p>
+          </div>
+        }
+      </section>
+
+      <!-- Todas as habilidades -->
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Todas as habilidades</h2>
+            <p class="section-sub">
+              Barra: seu aproveitamento nas questões com a habilidade. Marcador: o esperado pela TRI para o seu nível.
+            </p>
+          </div>
+        </div>
+        @for (g of skillGroups(); track g.group) {
+          <div class="panel panel-flush skill-panel">
+            <h3 class="group-title">{{ g.label }}</h3>
+            <ul class="skill-list">
+              @for (s of g.skills; track s.code) {
+                <li class="skill-row">
+                  <div class="skill-main">
+                    <span class="skill-name">
+                      @if (s.material) {
+                        <a [routerLink]="['/materiais', s.material.code]">{{ s.name }}</a>
+                      } @else { {{ s.name }} }
+                    </span>
+                    <span class="skill-sub">{{ s.correct }}/{{ s.answered }} acertos · esperado {{ fmt(s.expected, 1) }}</span>
+                  </div>
+                  <div class="skill-bar" [attr.aria-label]="'Aproveitamento ' + fmt(s.observedRate) + '%, esperado ' + fmt(s.expectedRate) + '%'" role="img">
+                    <span class="track">
+                      <span class="fill" [class]="statusClass(s.status)" [style.width.%]="s.observedRate"></span>
+                      @if (s.answered > 0) { <span class="expected" [style.left.%]="s.expectedRate"></span> }
+                    </span>
+                    <span class="skill-gap num" [class]="statusClass(s.status) + '-ink'">
+                      {{ s.answered > 0 ? signed(s.gap) + ' p.p.' : '–' }}
+                    </span>
+                  </div>
+                  <span class="status" [class]="statusClass(s.status)">{{ s.status }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </section>
+
+      <!-- Evolução -->
+      <section class="panel section">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Evolução das habilidades</h2>
+            <p class="panel-sub">Diferença entre o observado e o esperado ao longo do seu histórico (zero = o esperado)</p>
+          </div>
+        </div>
+        @if (d.timeline.length >= 2) {
+          <div class="chart-box chart-tall"><app-chart type="line" [data]="timelineChart().data" [options]="timelineChart().options" /></div>
+        } @else {
+          <div class="empty">O gráfico aparece quando houver respostas em pelo menos duas datas diferentes.</div>
+        }
+      </section>
+
+      <!-- Eixos cognitivos -->
+      @if (axes().length) {
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Eixos cognitivos do ENEM</h2>
+              <p class="section-sub">Os cinco tipos de operação mental da Matriz de Referência, pelo verbo da habilidade de cada questão</p>
+            </div>
+          </div>
+          <div class="axes">
+            @for (s of axes(); track s.code) {
+              <div class="panel axis">
+                <p class="axis-name">{{ s.name }}</p>
+                <p class="axis-desc">{{ s.description }}</p>
+                <p class="axis-nums">
+                  <strong class="num">{{ s.answered ? fmt(s.observedRate) + '%' : '–' }}</strong>
+                  <span class="muted">esperado {{ s.answered ? fmt(s.expectedRate) + '%' : '–' }}</span>
+                </p>
+                <span class="status" [class]="statusClass(s.status)">{{ s.status }}</span>
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Unidades temáticas da BNCC -->
+      @if (d.byBnccUnit.length) {
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Por unidade temática da BNCC</h2>
+              <p class="section-sub">Aproveitamento nos grandes blocos de cada componente curricular</p>
+            </div>
+            <div class="segmented" role="group" aria-label="Filtrar por área">
+              <button type="button" [attr.aria-pressed]="unitArea() === 'todas'" (click)="unitArea.set('todas')">Todas</button>
+              @for (a of unitAreas(); track a.code) {
+                <button type="button" [attr.aria-pressed]="unitArea() === a.code" (click)="unitArea.set(a.code)">{{ a.short }}</button>
+              }
+            </div>
+          </div>
+          <div class="panel panel-flush table-scroll">
+            <table class="table table-stack">
+              <thead>
+                <tr><th scope="col">Unidade temática</th><th scope="col">Área</th><th scope="col" class="num">Acertos</th><th scope="col">Aproveitamento</th></tr>
+              </thead>
+              <tbody>
+                @for (u of units(); track u.areaCode + u.unit) {
+                  <tr>
+                    <td><div class="cell-title">{{ u.unit }}</div><div class="cell-sub">{{ u.topics }} {{ u.topics === 1 ? 'conteúdo' : 'conteúdos' }} respondidos</div></td>
+                    <td data-label="Área"><span class="area-cell"><span class="area-badge" [style.background]="areaSoft(u.areaCode)" [style.color]="areaInk(u.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(u.areaCode)" [size]="15" [stroke]="2" /></span>{{ areaShort(u.areaCode) }}</span></td>
+                    <td class="num" data-label="Acertos">{{ u.correct }}/{{ u.total }}</td>
+                    <td data-label="Aproveitamento">
+                      <span class="meter">
+                        <span class="meter-val num">{{ fmt(u.percentage) }}%</span>
+                        <span class="bar"><span class="bar-fill" [style.width.%]="u.percentage" [style.background]="areaColor(u.areaCode)"></span></span>
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      <p class="note">
+        O diagnóstico indica, não afirma: errar mais do que o esperado nas questões com gráfico sugere dificuldade de
+        leitura de gráficos, mas a causa pode ser outra. A marcação das habilidades em cada questão é automática, feita por
+        regras sobre o enunciado e as alternativas, e ainda não foi revisada questão a questão.
+      </p>
+    }
+  }
+}

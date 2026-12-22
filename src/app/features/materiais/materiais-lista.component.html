@@ -1,0 +1,109 @@
+<div class="page page-narrow">
+  <header class="page-head">
+    <div>
+      <h1 class="page-title">Materiais de estudo</h1>
+      <p class="page-sub">
+        Aulas escritas pela equipe do EstudEnem para cada objeto de conhecimento da BNCC cobrado no ENEM e para as
+        habilidades que atravessam todas as provas: interpretar textos, ler gráficos e tabelas, fazer contas,
+        trabalhar com proporções. Cada aula explica a ideia central, traz exemplos resolvidos, os erros mais comuns e
+        um resumo para revisar.
+      </p>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <div class="panel empty">Não foi possível carregar os materiais agora. Tente de novo em instantes.</div>
+  } @else if (materials() === null) {
+    <div class="loading" role="status">Carregando…</div>
+  } @else {
+    <div class="toolbar">
+      <label class="search">
+        <app-icon name="search" [size]="16" />
+        <span class="sr-only">Buscar material</span>
+        <input class="input" type="search" placeholder="Buscar: porcentagem, genética, Revolução Francesa…"
+               [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+      <p class="totals muted">{{ materials()!.length }} aulas · cerca de {{ hours(totalMinutes()) }} de leitura</p>
+    </div>
+
+    <nav class="area-nav" aria-label="Seções">
+      @if (skills().length) {
+        <a class="tag" href="#habilidades" (click)="$event.preventDefault(); jump('habilidades')">Habilidades fundamentais</a>
+      }
+      @for (a of areas(); track a.area.code) {
+        <a class="tag" [href]="'#area-' + a.area.code.toLowerCase()" [style.background]="areaSoft(a.area.code)"
+           [style.color]="areaInk(a.area.code)" (click)="$event.preventDefault(); jump('area-' + a.area.code.toLowerCase())">
+          {{ a.area.short }} ({{ a.count }})
+        </a>
+      }
+    </nav>
+
+    @if (!skills().length && !areas().length) {
+      <div class="panel empty">Nenhum material encontrado para “{{ query() }}”.</div>
+    }
+
+    @if (skills().length) {
+      <section class="block" id="habilidades" aria-labelledby="titulo-habilidades">
+        <h2 class="block-title" id="titulo-habilidades">
+          <span class="block-icon skill-icon" aria-hidden="true"><app-icon name="target" [size]="18" [stroke]="2" /></span>
+          Habilidades fundamentais
+        </h2>
+        <p class="block-sub">
+          A base de qualquer questão, de qualquer área. O diagnóstico da plataforma mostra em quais delas você erra
+          mais do que o esperado para o seu nível.
+        </p>
+        <ul class="cards">
+          @for (m of skills(); track m.code) {
+            <li>
+              <a class="card" [routerLink]="['/materiais', m.code]">
+                <span class="card-title">{{ m.title }}</span>
+                <span class="card-sub">{{ m.summary }}</span>
+                <span class="card-meta"><app-icon name="clock" [size]="13" /> {{ m.minutes }} min</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @for (a of areas(); track a.area.code) {
+      <section class="block" [id]="'area-' + a.area.code.toLowerCase()" [attr.aria-labelledby]="'titulo-' + a.area.code">
+        <h2 class="block-title" [id]="'titulo-' + a.area.code">
+          <span class="block-icon" [style.background]="areaSoft(a.area.code)" [style.color]="areaInk(a.area.code)" aria-hidden="true">
+            <app-icon [name]="a.area.icon" [size]="18" [stroke]="2" />
+          </span>
+          {{ a.area.name }}
+        </h2>
+
+        @for (s of a.subjects; track s.subject) {
+          <div class="subject">
+            <h3 class="subject-title">{{ s.subject }} <span class="muted">· {{ s.count }} aulas</span></h3>
+            @for (u of s.units; track u.unit) {
+              @if (u.unit) { <p class="unit">{{ u.unit }}</p> }
+              <ul class="panel panel-flush m-list">
+                @for (m of u.materials; track m.code) {
+                  <li>
+                    <a class="m-row" [routerLink]="['/materiais', m.code]">
+                      <span class="m-main">
+                        <span class="m-title">{{ m.title }}</span>
+                        <span class="m-sub">{{ m.summary }}</span>
+                      </span>
+                      <span class="m-min num">{{ m.minutes }} min</span>
+                      <app-icon class="m-go" name="arrow-right" [size]="16" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    <p class="source">
+      Organização pelos componentes curriculares, unidades temáticas e habilidades da Base Nacional Comum Curricular
+      (BNCC, Ensino Médio). Material próprio do EstudEnem, de uso livre para estudo.
+      <a routerLink="/como-funciona">Como a plataforma funciona</a>
+    </p>
+  }
+</div>

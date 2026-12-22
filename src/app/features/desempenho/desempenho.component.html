@@ -2,9 +2,23 @@
   <header class="page-head">
     <div>
       <h1 class="page-title">Desempenho</h1>
-      <p class="page-sub">Como você vem indo nos simulados: por área, por conteúdo e ao longo do tempo.</p>
+      <p class="page-sub">Como você vem indo nos simulados: por área, por conteúdo, por habilidade e ao longo do tempo.</p>
     </div>
   </header>
+
+  <div class="tabs page-tabs" role="tablist" aria-label="Visões do desempenho">
+    <button type="button" class="tab" role="tab" id="tab-geral" aria-controls="painel-geral"
+            [attr.aria-selected]="tab() === 'geral'" (click)="selectTab('geral')">Visão geral</button>
+    <button type="button" class="tab" role="tab" id="tab-habilidades" aria-controls="painel-habilidades"
+            [attr.aria-selected]="tab() === 'habilidades'" (click)="selectTab('habilidades')">Habilidades fundamentais</button>
+  </div>
+
+  @if (tab() === 'habilidades') {
+    <div role="tabpanel" id="painel-habilidades" aria-labelledby="tab-habilidades">
+      <app-diagnostico-habilidades />
+    </div>
+  } @else {
+  <div role="tabpanel" id="painel-geral" aria-labelledby="tab-geral">
 
   @if (loadError()) {
     <div class="empty"><p class="empty-title">Não foi possível carregar seus dados</p><p>Tente recarregar a página.</p></div>
@@ -208,6 +222,8 @@
         </div>
       </section>
     }
+  }
+  </div>
   }
   <app-ad-slot screen="desempenho" />
 </div>

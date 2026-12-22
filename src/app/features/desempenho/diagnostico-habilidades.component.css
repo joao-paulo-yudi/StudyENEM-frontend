@@ -1,0 +1,84 @@
+.intro { font-size: 14.5px; color: var(--ink-2); line-height: 1.6; max-width: 820px; margin-bottom: 18px; }
+.intro strong { color: var(--ink); }
+.intro a { color: var(--brand-ink); font-weight: 650; white-space: nowrap; }
+
+.icon-bad { background: var(--danger-soft) !important; color: var(--danger) !important; }
+.icon-good { background: var(--success-soft) !important; color: var(--success) !important; }
+
+/* Situações */
+.status { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+.status.st-bad { background: var(--danger-soft); color: var(--danger); }
+.status.st-warn { background: var(--warn-soft); color: var(--warn); }
+.status.st-ok { background: var(--info-soft); color: var(--navy-3); }
+.status.st-good { background: var(--success-soft); color: var(--success); }
+.status.st-none { background: var(--surface-2); color: var(--muted); }
+.st-bad-ink { color: var(--danger); }
+.st-warn-ink { color: var(--warn); }
+.st-ok-ink { color: var(--navy-3); }
+.st-good-ink { color: var(--success); }
+.st-none-ink { color: var(--muted); }
+
+/* Prioridades */
+.prio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.prio { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-left: 4px solid var(--danger); }
+.prio-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.prio-name { font-size: 16px; font-weight: 750; color: var(--ink); }
+.prio-nums { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 13.5px; }
+.prio-nums strong { font-size: 18px; color: var(--ink); }
+.gap { font-weight: 750; }
+.prio-text { font-size: 13.5px; color: var(--ink-2); line-height: 1.55; flex: 1; }
+.prio-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prio-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.empty-soft { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; color: var(--ink-2); font-size: 14px; }
+.empty-soft app-icon { color: var(--success); margin-top: 2px; }
+
+/* Lista de habilidades */
+.skill-panel + .skill-panel { margin-top: 12px; }
+.group-title { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 12px 16px 8px; }
+.skill-list { list-style: none; padding: 0; }
+.skill-row {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 96px; align-items: center; gap: 8px 16px;
+  padding: 12px 16px; border-top: 1px solid var(--line);
+}
+.skill-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.skill-name { font-weight: 650; color: var(--ink); font-size: 14.5px; }
+.skill-name a { color: inherit; }
+.skill-name a:hover { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 3px; }
+.skill-sub { font-size: 12.5px; color: var(--muted); }
+.skill-bar { display: flex; align-items: center; gap: 10px; }
+.track { position: relative; flex: 1; height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; transition: width .6s var(--ease); }
+.fill.st-bad { background: var(--danger); }
+.fill.st-warn { background: #D9A21B; }
+.fill.st-ok { background: var(--navy-3); }
+.fill.st-good { background: var(--success); }
+.fill.st-none { background: var(--subtle); }
+.expected { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); }
+.skill-gap { min-width: 62px; text-align: right; font-weight: 750; font-size: 13px; }
+.skill-row .status { justify-self: end; }
+
+/* Eixos */
+.axes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.axis { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.axis-name { font-weight: 700; color: var(--ink); font-size: 14.5px; }
+.axis-desc { font-size: 12.5px; color: var(--muted); line-height: 1.45; flex: 1; }
+.axis-nums { display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.axis-nums strong { font-size: 18px; color: var(--ink); }
+
+/* Tabela por unidade (mesmo visual da aba principal) */
+.chart-box { height: 260px; }
+.chart-tall { height: 320px; }
+.area-cell { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 650; color: var(--ink); }
+.cell-title { font-weight: 650; color: var(--ink); }
+.cell-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.meter { display: flex; align-items: center; gap: 14px; min-width: 190px; }
+.meter-val { min-width: 54px; text-align: right; font-weight: 750; flex-shrink: 0; }
+.meter .bar { flex: 1; display: block; }
+.meter .bar-fill { display: block; }
+.note { font-size: 12.5px; color: var(--muted); margin-top: 18px; line-height: 1.55; max-width: 820px; }
+
+@media (max-width: 680px) {
+  .skill-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .skill-bar { grid-column: 1 / -1; grid-row: 2; }
+  .table-stack .meter { flex: 1; max-width: 220px; min-width: 0; }
+}

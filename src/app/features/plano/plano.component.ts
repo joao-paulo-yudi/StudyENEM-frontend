@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { PerformanceApi } from '../../core/api/performance.api';
-import { Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/models';
+import { FoundationalSkillResultDto, Priority, ResourceKind, StudyPlanDto, StudyPlanItemDto, StudyPlanTaskDto, StudyResourceDto } from '../../core/models';
 import { areaColor, areaIcon, areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { formatMinutes, formatNumber, scoreColor } from '../../core/utils/format';
 import { IconComponent, IconName } from '../../shared/ui/icon/icon.component';
@@ -68,6 +68,7 @@ export class PlanoComponent implements OnInit {
   }
 
   isExpanded(item: StudyPlanItemDto) { return this.expanded().has(item.topicId); }
+  hasSources(item: StudyPlanItemDto) { return item.resources.length > 0 || !!item.material; }
 
   toggle(item: StudyPlanItemDto) {
     const open = new Set(this.expanded());
@@ -91,15 +92,25 @@ export class PlanoComponent implements OnInit {
     this.router.navigate(['/simulado'], { queryParams: { topic: item.topicId, topicName: item.topic } });
   }
 
+  /** Treino de uma habilidade fundamental: questões de várias áreas que exigem a habilidade. */
+  practiceSkill(code: string, name: string) {
+    this.router.navigate(['/simulado'], { queryParams: { skill: code, topicName: name } });
+  }
+
   readonly taskLabels: Record<StudyPlanTaskDto['action'], string> = {
-    treinar: 'Treinar', simulado: 'Simulado', revisar: 'Ver erros',
+    treinar: 'Treinar', praticar: 'Praticar', simulado: 'Simulado', revisar: 'Ver erros',
   };
 
   /** Cada tarefa do cronograma leva ao lugar onde ela é feita. */
   openTask(task: StudyPlanTaskDto) {
     if (task.action === 'treinar' && task.topicId !== null) { this.train({ ...task, topicId: task.topicId }); return; }
+    if (task.action === 'praticar' && task.materialCode) { this.practiceSkill(task.materialCode, task.topic); return; }
     this.go(task.action === 'revisar' ? 'desempenho' : 'simulado');
   }
+
+  /** Habilidades com dificuldade aparecem antes das que só pedem atenção. */
+  skillClass(s: FoundationalSkillResultDto) { return s.status === 'dificuldade' ? 'prio-high' : 'prio-mid'; }
+  signed(gap: number) { return `${gap > 0 ? '+' : ''}${formatNumber(gap, 0)}`; }
 
   readonly resourceIcons: Record<ResourceKind, IconName> = { video: 'play', exercicio: 'task', material: 'doc' };
 
