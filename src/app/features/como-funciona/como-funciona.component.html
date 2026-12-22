@@ -1,0 +1,346 @@
+<div class="page method-page">
+  <header class="hero">
+    <p class="eyebrow">Como funciona</p>
+    <h1 class="hero-title">Dos seus acertos e erros a um plano de estudos</h1>
+    <p class="hero-lead">
+      O EstudEnem usa <strong>Learning Analytics</strong>: cada questão que você responde vira um dado, e os dados viram
+      indicadores sobre o que você já domina e o que precisa estudar. Esta página explica, sem rodeios, que dados são
+      usados, que cálculos são feitos, como a plataforma foi construída e onde estão os limites do método.
+    </p>
+  </header>
+
+  <div class="method-layout">
+    <aside class="method-aside">
+      <nav class="toc panel" aria-label="Nesta página">
+        <p class="toc-title">Nesta página</p>
+        <ol>
+          @for (s of sections; track s.id) {
+            <li><a [href]="'#' + s.id" (click)="$event.preventDefault(); jump(s.id)">{{ s.title }}</a></li>
+          }
+        </ol>
+      </nav>
+    </aside>
+
+    <article class="lesson method-main">
+      <!-- 1. Learning Analytics -->
+      <h2 id="learning-analytics">Learning Analytics</h2>
+      <p>
+        <strong>Learning Analytics</strong> (análise da aprendizagem) é a medição, coleta, análise e comunicação de dados
+        sobre estudantes e seus contextos, com o objetivo de compreender e melhorar a aprendizagem (Elias, 2011). A
+        diferença em relação à simples estatística é o propósito: o dado só tem valor se ajudar alguém a tomar uma
+        decisão melhor. No caso do EstudEnem, a decisão é sua: <em>o que estudar agora</em>.
+      </p>
+      <p>
+        O ENEM tem 180 questões em quatro áreas. Diante dessa amplitude, quem estuda sozinho costuma ter dificuldade de
+        saber por onde começar, e os simulados comuns mostram o total de acertos e param aí. A proposta da plataforma é
+        fechar o ciclo <strong>simulado → diagnóstico → plano de estudos</strong> num só lugar e de graça.
+      </p>
+      <blockquote class="callout callout-note">
+        <p>
+          <strong>Personalização, não adaptação.</strong> O seu histórico decide quais conteúdos e habilidades aparecem no
+          plano, em que ordem e com quais materiais. As questões de um simulado, porém, não mudam conforme você responde.
+        </p>
+      </blockquote>
+
+      <!-- 2. Ciclo -->
+      <h2 id="ciclo">O ciclo dos dados na plataforma</h2>
+      <p>
+        Elias (2011) descreve a análise da aprendizagem como um ciclo de sete processos. A tabela mostra o que cada um
+        significa e como aparece aqui.
+      </p>
+      <ol class="cycle">
+        @for (step of cycle; track step.name; let i = $index) {
+          <li class="cycle-step">
+            <span class="cycle-num num" aria-hidden="true">{{ i + 1 }}</span>
+            <div class="cycle-body">
+              <p class="cycle-name">
+                {{ step.name }}
+                <span class="cycle-status" [class.status-ok]="step.status === 'sim'" [class.status-part]="step.status !== 'sim'">
+                  <app-icon [name]="statusIcon[step.status]" [size]="12" [stroke]="2.4" /> {{ statusLabel[step.status] }}
+                </span>
+              </p>
+              <p class="cycle-what">{{ step.what }}</p>
+              <p class="cycle-here">{{ step.here }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+
+      <!-- 3. TRI -->
+      <h2 id="tri">A nota pela TRI</h2>
+      <p>
+        O ENEM não é corrigido pelo total de acertos, e sim pela <strong>Teoria de Resposta ao Item (TRI)</strong>. Cada
+        questão tem três parâmetros, divulgados pelo INEP nos microdados: <strong>discriminação</strong> (<em>a</em>, o
+        quanto ela separa quem sabe de quem não sabe), <strong>dificuldade</strong> (<em>b</em>) e <strong>acerto
+        casual</strong> (<em>c</em>, a chance de acertar chutando). A probabilidade de uma pessoa com proficiência θ
+        acertar a questão é:
+      </p>
+      <p class="formula" role="math" aria-label="P de theta igual a c mais 1 menos c sobre 1 mais e elevado a menos a vezes theta menos b">
+        P(θ) = c + (1 − c) / (1 + e<sup>−a(θ − b)</sup>)
+      </p>
+      <p>
+        A plataforma estima a sua proficiência em cada área pelo método <strong>EAP</strong> (média a posteriori, com 40
+        pontos de quadratura e priori normal padrão) e converte o resultado para a escala do ENEM por uma transformação
+        linear calibrada com as notas oficiais de 3.000 participantes por área e edição. O erro médio em relação à nota
+        oficial é de 0,03 ponto, equivalente ao arredondamento do INEP.
+      </p>
+      <p>
+        A TRI explica por que errar uma questão fácil pesa mais do que errar uma difícil, e é ela que permite ao
+        diagnóstico das habilidades comparar o seu desempenho com o <strong>esperado para o seu nível</strong>, como
+        explicado mais abaixo.
+      </p>
+      <blockquote class="callout callout-warn">
+        <p>
+          <strong>Atenção:</strong> em simulados curtos a estimativa puxa para perto de 500 pontos e o erro-padrão cresce.
+          A nota de um simulado parcial estima a proficiência na área; não é a nota que você tiraria na prova completa.
+        </p>
+      </blockquote>
+
+      <!-- 4. BNCC -->
+      <h2 id="bncc">Conteúdos organizados pela BNCC</h2>
+      <p>
+        As questões são classificadas pela <strong>Base Nacional Comum Curricular (BNCC)</strong> do Ensino Médio, o
+        documento que define o que todo estudante brasileiro deve aprender. A hierarquia tem quatro níveis:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Nível</th><th scope="col">Exemplo</th><th scope="col">Na plataforma</th></tr></thead>
+          <tbody>
+            <tr><td>Área do conhecimento</td><td>Ciências da Natureza e suas Tecnologias</td><td>4 áreas, as mesmas da prova</td></tr>
+            <tr><td>Componente curricular</td><td>Física</td><td>13 componentes</td></tr>
+            <tr><td>Unidade temática (ou campo de atuação)</td><td>Matéria e Energia</td><td>agrupa os objetos de conhecimento</td></tr>
+            <tr><td>Objeto de conhecimento</td><td>Eletricidade: circuitos, potência e consumo</td><td>79 objetos, cada um com as habilidades EM13… correspondentes e uma aula própria</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A classificação parte da habilidade da Matriz de Referência do ENEM informada pelo INEP para cada questão
+        (em Linguagens, ela já indica o objeto de conhecimento) e é refinada por palavras-chave do enunciado
+        e das alternativas nas demais áreas. Todas as 1.270 questões do banco (ENEM 2017 a 2023) têm um objeto de
+        conhecimento.
+      </p>
+
+      <!-- 5. Habilidades fundamentais -->
+      <h2 id="habilidades">Diagnóstico das habilidades fundamentais</h2>
+      <p>
+        Saber <em>em que conteúdo</em> você erra não diz <em>por que</em> você erra. Uma questão de Biologia pode ser
+        errada por falta do conceito, mas também por dificuldade de ler o gráfico que a acompanha ou de fazer a conta
+        final. Por isso, cada questão também é descrita pelas <strong>habilidades fundamentais</strong> que exige,
+        independentemente da área.
+      </p>
+
+      <h3>As habilidades e a matriz Q</h3>
+      <p>
+        A ideia vem da <strong>matriz Q</strong> (Tatsuoka, 1983), usada nos modelos de diagnóstico cognitivo: uma tabela
+        que marca, para cada questão, quais atributos são necessários para resolvê-la. São 12 habilidades em três grupos,
+        mais os 5 eixos cognitivos da Matriz de Referência do ENEM:
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Grupo</th><th scope="col">Habilidades</th></tr></thead>
+          <tbody>
+            <tr><td>Leitura e interpretação</td><td>leitura e interpretação de texto; leitura de gráficos; de tabelas e quadros; de mapas; de imagens e linguagem não verbal</td></tr>
+            <tr><td>Matemática básica</td><td>cálculos e operações; proporção e porcentagem; grandezas, unidades e conversões; modelagem algébrica e fórmulas; visualização espacial</td></tr>
+            <tr><td>Raciocínio</td><td>análise de argumentos e pontos de vista; interpretação de experimentos e método científico</td></tr>
+            <tr><td>Eixos cognitivos do ENEM</td><td>dominar linguagens; compreender fenômenos; enfrentar situações-problema; construir argumentação; elaborar propostas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Um trecho da matriz Q, com questões fictícias, fica assim (● = a questão exige a habilidade):</p>
+      <div class="table-wrap">
+        <table class="qmatrix">
+          <thead><tr><th scope="col">Questão</th><th scope="col">Texto</th><th scope="col">Gráfico</th><th scope="col">Cálculo</th><th scope="col">Proporção</th><th scope="col">Experimento</th></tr></thead>
+          <tbody>
+            <tr><td>Crônica sobre o uso de gírias</td><td>●</td><td></td><td></td><td></td><td></td></tr>
+            <tr><td>Consumo de energia de um chuveiro</td><td></td><td></td><td>●</td><td>●</td><td></td></tr>
+            <tr><td>Crescimento de bactérias em cultura</td><td></td><td>●</td><td></td><td></td><td>●</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Como as questões foram marcadas</h3>
+      <p>
+        A marcação é <strong>semiautomática</strong> e explicável, feita por regras sobre o próprio conteúdo da questão:
+      </p>
+      <ul>
+        <li><strong>Leitura de texto:</strong> texto-base com mais de 120 palavras, ou mais de um texto para comparar.</li>
+        <li><strong>Tabelas, gráficos, mapas e imagens:</strong> tabela no enunciado, imagem na questão ou nas alternativas, e termos como “gráfico”, “mapa”, “quadro” e “figura”.</li>
+        <li><strong>Matemática básica:</strong> alternativas numéricas ou algébricas, unidades de medida, porcentagens e razões, palavras como “área”, “volume”, “escala”.</li>
+        <li><strong>Raciocínio:</strong> pedidos como “o argumento”, “a tese”, “o ponto de vista”, e descrições de experimentos, hipóteses e variáveis.</li>
+        <li><strong>Eixo cognitivo:</strong> o verbo da habilidade do INEP (identificar, relacionar, calcular, avaliar, propor…).</li>
+      </ul>
+      <p>
+        O resultado são 2.970 associações nas 1.270 questões, em média 1,3 habilidade fundamental por questão além do eixo.
+        As habilidades mais frequentes são leitura de imagens (29%), leitura de texto (28%) e cálculo (21%).
+      </p>
+
+      <h3>Errar mais do que o esperado</h3>
+      <p>
+        Comparar taxas de acerto brutas seria injusto: as questões com gráfico podem simplesmente ser mais difíceis. Por
+        isso o diagnóstico mede o <strong>resíduo</strong>, a diferença entre o que você acertou e o que a TRI espera
+        que alguém com a sua proficiência acerte naquelas mesmas questões:
+      </p>
+      <ol>
+        <li>Para cada área, estima-se a sua proficiência θ com todas as suas respostas.</li>
+        <li>Para cada questão respondida, calcula-se a chance esperada de acerto P(θ). Sem parâmetros da TRI, usa-se a sua taxa de acerto suavizada na área.</li>
+        <li>Para cada habilidade, somam-se os acertos observados e os esperados nas questões que a exigem (considerando só a última resposta de cada questão).</li>
+        <li>A diferença é padronizada num escore z, com correção de continuidade de Yates, para não exagerar resultados com poucas questões.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Situação</th><th scope="col">Critério</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill pill-bad">dificuldade</span></td><td>z ≤ −1,28 (abaixo do esperado com 90% de confiança) e pelo menos 8 pontos percentuais abaixo</td></tr>
+            <tr><td><span class="pill pill-warn">atenção</span></td><td>z ≤ −0,67 e pelo menos 4 pontos percentuais abaixo</td></tr>
+            <tr><td><span class="pill pill-ok">adequada</span></td><td>dentro do esperado para o seu nível</td></tr>
+            <tr><td><span class="pill pill-good">ponto forte</span></td><td>z ≥ 1,28 e pelo menos 8 pontos percentuais acima</td></tr>
+            <tr><td><span class="pill">poucos dados</span></td><td>menos de 5 questões respondidas com a habilidade</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <blockquote class="callout callout-tip">
+        <p>
+          <strong>Dica:</strong> um exemplo. Você respondeu 20 questões com gráfico; para o seu nível, a TRI esperava
+          cerca de 12 acertos (60%), e você acertou 7 (35%). São 25 pontos abaixo do esperado: o problema provavelmente não
+          está no conteúdo, e sim na leitura do gráfico. O plano então inclui a aula de leitura de gráficos e um treino só
+          com questões que exigem essa habilidade, de várias áreas.
+        </p>
+      </blockquote>
+
+      <!-- 6. Domínio -->
+      <h2 id="dominio">Domínio estimado por conteúdo</h2>
+      <p>
+        Até a versão avaliada na monografia, o plano ordenava os conteúdos pelo <strong>índice de dificuldade</strong>
+        (erros ÷ questões respondidas). Esse índice tem dois problemas: errar 1 de 1 questão vale o mesmo que errar 15 de
+        15, e uma resposta de três meses atrás pesa tanto quanto a de ontem. O índice continua visível no plano, mas a
+        ordem agora vem de um modelo de aprendizagem.
+      </p>
+      <h3>Bayesian Knowledge Tracing</h3>
+      <p>
+        O <strong>Bayesian Knowledge Tracing</strong> (Corbett; Anderson, 1995) trata o domínio de um conteúdo como uma
+        probabilidade, atualizada a cada resposta pela regra de Bayes. Ele parte de quatro valores:
+      </p>
+      <ul>
+        <li><strong>P(L₀) = 0,30</strong>: chance de já dominar o conteúdo antes de qualquer resposta.</li>
+        <li><strong>T = 0,10</strong>: chance de aprender o conteúdo entre uma oportunidade e a seguinte.</li>
+        <li><strong>chute</strong> (<em>guess</em>): chance de acertar sem dominar.</li>
+        <li><strong>deslize</strong> (<em>slip</em>): chance de errar mesmo dominando.</li>
+      </ul>
+      <p>
+        Na variante <strong>KT-IDEM</strong> (Pardos; Heffernan, 2011), chute e deslize variam por questão. Aqui eles vêm
+        dos parâmetros da TRI: o chute é a chance de acerto de alguém um desvio-padrão abaixo da média, P(θ = −1), e o
+        deslize é a chance de erro de alguém um desvio-padrão acima, 1 − P(θ = +1). Assim, acertar uma questão difícil
+        aumenta mais o domínio do que acertar uma fácil, e errar uma fácil derruba mais do que errar uma difícil.
+      </p>
+      <p>
+        O modelo também considera o <strong>esquecimento</strong>: sem prática, o domínio volta aos poucos para o valor
+        inicial, com meia-vida de 90 dias. Conteúdos com menos de 3 respostas aparecem marcados como “poucas respostas”,
+        porque a estimativa ainda depende mais do valor inicial do que do seu desempenho.
+      </p>
+
+      <!-- 7. Plano -->
+      <h2 id="plano">Do diagnóstico ao plano de estudos</h2>
+      <ul>
+        <li><strong>Prioridade:</strong> domínio abaixo de 40% é prioridade alta; abaixo de 70%, média; acima disso, baixa.</li>
+        <li><strong>Tempo e quantidade de questões</strong> sugeridos crescem com a necessidade (1 − domínio).</li>
+        <li><strong>Material da plataforma:</strong> cada conteúdo do plano tem uma aula própria, escrita para o ENEM, com ideia central, exemplo resolvido, erros comuns e resumo. Continuam disponíveis as indicações de fontes gratuitas (videoaulas e exercícios).</li>
+        <li><strong>Habilidades fundamentais:</strong> até duas habilidades com dificuldade entram no cronograma semanal como tarefas de “praticar”, com a aula da habilidade e um treino que mistura questões de várias áreas.</li>
+        <li><strong>Treinar:</strong> todo item abre um simulado só daquele conteúdo ou daquela habilidade.</li>
+      </ul>
+      <p>
+        O plano é recalculado a cada vez que você o abre, com as respostas mais recentes.
+        <a routerLink="/materiais">Ver todos os materiais</a>.
+      </p>
+
+      <!-- 8. Criação -->
+      <h2 id="criacao">Como a plataforma foi criada</h2>
+      <p>
+        O EstudEnem nasceu como Trabalho de Conclusão de Curso do Bacharelado em Ciência da Computação do IFSP, Campus
+        Salto, em 2026, com a pergunta: <em>em que medida uma plataforma fundamentada em Learning Analytics e desenvolvida
+        segundo o Design Centrado no Usuário é percebida como utilizável e útil para identificar dificuldades e organizar
+        os estudos para o ENEM?</em>
+      </p>
+      <h3>Pesquisa e estado da arte</h3>
+      <p>
+        Um levantamento bibliográfico (Google Acadêmico, ACM Digital Library e SOL/SBC, publicações de 2010 a 2026)
+        comparou plataformas de simulado e apoio ao estudo. Nenhuma combinava Learning Analytics, Design Centrado no
+        Usuário e geração automática de plano de estudos; todas usavam a taxa bruta de acertos e entregavam o resultado
+        como relatório.
+      </p>
+      <h3>Design Centrado no Usuário, em dois ciclos</h3>
+      <p>Cada ciclo passou por pesquisa, ideação, prototipação e avaliação:</p>
+      <ul>
+        <li><strong>1º ciclo:</strong> requisitos (11 funcionais e 6 não funcionais), persona e jornada do estudante, modelo de dados, banco de questões, métricas e protótipos de alta fidelidade já em Angular.</li>
+        <li><strong>2º ciclo:</strong> implementação completa, nota pela TRI com os parâmetros oficiais, login com Google e um ambiente isolado de avaliação, com contas de demonstração idênticas para todos os participantes.</li>
+      </ul>
+      <h3>Avaliações</h3>
+      <p>As duas avaliações foram aprovadas pelo Comitê de Ética em Pesquisa do IFSP e feitas em outubro de 2026:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Estudo</th><th scope="col">Participantes</th><th scope="col">Principais resultados</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Avaliação heurística (10 heurísticas de Nielsen)</td>
+              <td>4 avaliadores</td>
+              <td>Todas as tarefas concluídas; nenhum problema grave (severidade máxima 2 de 4). O ponto frágil era encontrar o desempenho a partir da tela inicial.</td>
+            </tr>
+            <tr>
+              <td>Aceitação da tecnologia (TAM3), escala de 1 a 4</td>
+              <td>11 potenciais usuários</td>
+              <td>Utilidade percebida 3,76; facilidade de uso 3,58; intenção de uso 3,42; concordância geral de 92,3%. O valor mais citado foi o diagnóstico: saber o que estudar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        A banca do TCC sugeriu ir além do conteúdo e avaliar dificuldades mais amplas, como interpretação de texto, leitura
+        de gráficos e contas básicas. Daí vieram o diagnóstico das habilidades fundamentais, a reorganização pela BNCC, o
+        domínio por Knowledge Tracing e os materiais próprios. Esses recursos foram criados depois das avaliações e ainda
+        não foram avaliados com estudantes.
+      </p>
+      <h3>Tecnologia</h3>
+      <p>
+        Frontend em Angular 17; API em ASP.NET Core 8, organizada em camadas (Clean Architecture), com as regras de
+        cálculo isoladas e cobertas por testes automatizados; banco PostgreSQL. Gabaritos, habilidades e parâmetros da TRI
+        vêm dos microdados oficiais do INEP.
+      </p>
+
+      <!-- 9. Limites -->
+      <h2 id="limites">O que a plataforma não faz</h2>
+      <ul>
+        <li><strong>Não comprova melhora da nota.</strong> As avaliações mediram percepção numa única sessão, com pessoas que não estavam se preparando para o ENEM. O efeito sobre a aprendizagem exige um estudo longitudinal, ainda não feito.</li>
+        <li><strong>O diagnóstico indica, não afirma.</strong> Errar mais do que o esperado em questões com gráfico sugere dificuldade de leitura de gráficos, mas a causa pode ser outra (o conteúdo daquelas questões, cansaço, falta de tempo).</li>
+        <li><strong>A marcação das habilidades é automática</strong> e não foi revisada questão a questão; pode haver questões marcadas a mais ou a menos.</li>
+        <li><strong>Os parâmetros do Knowledge Tracing são fixos</strong>, escolhidos a partir da literatura, e não foram ajustados com dados de estudantes reais.</li>
+        <li><strong>As aulas ainda não foram revisadas por professores</strong> de cada disciplina. Foram escritas com apoio de inteligência artificial e conferidas pela equipe do projeto; se encontrar um erro, avise pelo contato da página Sobre.</li>
+        <li><strong>O banco tem sete edições</strong> (2017 a 2023), sem o inglês de 2017 a 2021 e sem nota pela TRI em seis áreas em que os parâmetros publicados não reproduzem a nota oficial.</li>
+      </ul>
+
+      <!-- 10. Referências -->
+      <h2 id="referencias">Referências</h2>
+      <ul class="refs">
+        <li>BRASIL. Ministério da Educação. <em>Base Nacional Comum Curricular: Ensino Médio</em>. Brasília: MEC, 2018.</li>
+        <li>CORBETT, A. T.; ANDERSON, J. R. Knowledge tracing: modeling the acquisition of procedural knowledge. <em>User Modeling and User-Adapted Interaction</em>, v. 4, p. 253–278, 1995.</li>
+        <li>DAVIS, F. D. Perceived usefulness, perceived ease of use, and user acceptance of information technology. <em>MIS Quarterly</em>, v. 13, n. 3, p. 319–340, 1989.</li>
+        <li>ELIAS, T. <em>Learning Analytics: definitions, processes and potential</em>. 2011.</li>
+        <li>INEP. <em>Matriz de Referência do ENEM</em> e microdados do ENEM 2017–2023.</li>
+        <li>NIELSEN, J. <em>Usability Engineering</em>. San Francisco: Morgan Kaufmann, 1994.</li>
+        <li>PARDOS, Z. A.; HEFFERNAN, N. T. KT-IDEM: introducing item difficulty to the knowledge tracing model. In: <em>UMAP 2011</em>. Springer, 2011. p. 243–254.</li>
+        <li>TATSUOKA, K. K. Rule space: an approach for dealing with misconceptions based on item response theory. <em>Journal of Educational Measurement</em>, v. 20, n. 4, p. 345–354, 1983.</li>
+        <li>VENKATESH, V.; BALA, H. Technology Acceptance Model 3 and a research agenda on interventions. <em>Decision Sciences</em>, v. 39, n. 2, p. 273–315, 2008.</li>
+      </ul>
+
+      <section class="cta panel">
+        <div>
+          <p class="cta-title">Experimente o ciclo completo</p>
+          <p class="muted">Faça um simulado, veja o diagnóstico e receba o plano com as aulas da plataforma.</p>
+        </div>
+        @if (session.isLoggedIn) {
+          <a class="btn btn-primary" routerLink="/simulado">Fazer um simulado</a>
+        } @else {
+          <a class="btn btn-primary" routerLink="/login" [queryParams]="{ modo: 'cadastro' }">Criar conta grátis</a>
+        }
+      </section>
+    </article>
+  </div>
+</div>

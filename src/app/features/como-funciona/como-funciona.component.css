@@ -1,0 +1,59 @@
+.method-page { max-width: 1080px; }
+
+.hero { padding: 8px 0 20px; max-width: 760px; }
+.eyebrow { font-size: 12.5px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-ink); margin-bottom: 8px; }
+.hero-title { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
+.hero-lead { font-size: 17px; color: var(--ink-2); line-height: 1.6; margin-top: 12px; }
+.hero-lead strong { color: var(--ink); }
+
+.method-layout { display: flex; flex-direction: column; gap: 20px; }
+.method-main { min-width: 0; max-width: 76ch; }
+.method-main > h2:first-child { margin-top: 8px; }
+
+.toc { padding: 14px 16px; }
+.toc-title { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.toc ol { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.toc a { display: block; padding: 5px 8px; border-radius: 6px; color: var(--ink-2); font-size: 13.5px; line-height: 1.35; }
+.toc a:hover { background: var(--surface-2); color: var(--brand-ink); }
+
+.formula {
+  font-family: 'Cambria Math', 'STIX Two Math', Georgia, serif; font-size: 19px; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  padding: 14px 18px; text-align: center; overflow-x: auto;
+}
+
+.lesson .cycle { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+.cycle-step { display: flex; gap: 14px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin: 0; }
+.cycle-num {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center;
+  background: var(--navy); color: #fff; font-weight: 800; font-size: 14px;
+}
+.cycle-body { min-width: 0; }
+.lesson .cycle-body p { margin: 0; }
+.cycle-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 750; color: var(--ink); font-size: 16px; }
+.cycle-status { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.status-ok { background: var(--success-soft); color: var(--success); }
+.status-part { background: var(--warn-soft); color: var(--warn); }
+.lesson .cycle-what { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.lesson .cycle-here { font-size: 15px; margin-top: 6px; }
+
+.qmatrix td:not(:first-child), .qmatrix th:not(:first-child) { text-align: center; color: var(--brand-ink); font-weight: 700; }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.pill-bad { background: var(--danger-soft); color: var(--danger); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-ok { background: var(--info-soft); color: var(--navy-3); }
+.pill-good { background: var(--success-soft); color: var(--success); }
+
+.lesson .refs { list-style: none; padding: 0; font-size: 13.5px; color: var(--muted); }
+.lesson .refs li { padding-left: 1.5em; text-indent: -1.5em; }
+
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-top: 36px; padding: 18px 20px; }
+.cta-title { font-weight: 750; font-size: 17px; color: var(--ink); margin: 0 !important; }
+.cta .muted { margin: 2px 0 0 !important; font-size: 14px; }
+
+@media (min-width: 961px) {
+  .hero-title { font-size: 38px; }
+  .method-layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 40px; }
+  .method-aside { order: 2; position: sticky; top: 20px; align-self: start; }
+}

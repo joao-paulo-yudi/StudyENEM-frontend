@@ -42,7 +42,7 @@ export class AppComponent {
       this.inExam.set(url.startsWith('/simulado/run'));
       this.fullscreen.set(this.inExam() || url.startsWith('/login') || (url.startsWith('/legal') && !this.session.isLoggedIn));
       const path = url.split(/[?#]/)[0];
-      const publicPage = path === '/' || ['/enem', '/materiais'].some(p => path === p || path.startsWith(p + '/'));
+      const publicPage = path === '/' || ['/enem', '/materiais', '/como-funciona'].some(p => path === p || path.startsWith(p + '/'));
       this.publicLayout.set(!this.session.isLoggedIn && publicPage);
       this.section = url.replace(/^\//, '').split(/[/?#]/)[0];
     });

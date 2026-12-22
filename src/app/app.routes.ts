@@ -8,9 +8,11 @@ export const routes: Routes = [
   { path: 'enem',        loadComponent: () => import('./features/enem/enem-lista.component').then(m => m.EnemListaComponent) },
   { path: 'enem/:ano',   loadComponent: () => import('./features/enem/enem-lista.component').then(m => m.EnemListaComponent) },
   { path: 'enem/:ano/questao/:slug', loadComponent: () => import('./features/enem/enem-questao.component').then(m => m.EnemQuestaoComponent) },
-  // Materiais de estudo da plataforma: também públicos.
+  // Materiais de estudo da plataforma e a explicação do método: também públicos.
   { path: 'materiais',   loadComponent: () => import('./features/materiais/materiais-lista.component').then(m => m.MateriaisListaComponent) },
   { path: 'materiais/:codigo', loadComponent: () => import('./features/materiais/material.component').then(m => m.MaterialComponent) },
+  { path: 'como-funciona', title: 'Como funciona: Learning Analytics, TRI e diagnóstico de habilidades | EstudEnem',
+    loadComponent: () => import('./features/como-funciona/como-funciona.component').then(m => m.ComoFuncionaComponent) },
   { path: 'login',       canActivate: [loginGuard], title: 'Entrar', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent) },
   { path: 'home',        canActivate: [authGuard], title: 'Início', loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent) },
   { path: 'simulado',    canActivate: [authGuard], title: 'Simulado', loadComponent: () => import('./features/simulado/simulado-config.component').then(m => m.SimuladoConfigComponent) },
