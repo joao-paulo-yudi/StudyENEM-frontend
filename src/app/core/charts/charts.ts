@@ -1,5 +1,5 @@
 import { ChartData, ChartOptions } from 'chart.js';
-import { AreaPerformanceDto, AttemptSummaryDto } from '../models';
+import { AreaPerformanceDto, AttemptSummaryDto, SkillTimelinePointDto } from '../models';
 import { AREA_LIST } from '../utils/areas';
 import { attemptLabel } from '../utils/format';
 
@@ -207,6 +207,75 @@ export function buildAreaRadarChart(byArea: AreaPerformanceDto[]): {
         angleLines: { color: GRID },
         pointLabels: { color: MUTED, font: FONT },
       },
+    },
+  };
+
+  return { data, options };
+}
+
+/** Cores das séries de habilidades: distinguíveis entre si e das cores das áreas. */
+const SKILL_COLORS = ['#C2410C', '#2F6BFF', '#7C5CFF', '#12A26B', '#8A5A00', '#B03A82'];
+
+/**
+ * Evolução do diagnóstico de habilidades: diferença, em pontos percentuais, entre os acertos observados e os
+ * esperados pela TRI em cada momento do histórico. Zero é "o esperado para o seu nível"; abaixo de zero, a
+ * habilidade rende menos do que o seu nível prevê.
+ */
+export function buildSkillTimelineChart(timeline: SkillTimelinePointDto[], skills: { code: string; name: string }[]): {
+  data: ChartData<'line'>;
+  options: ChartOptions<'line'>;
+} {
+  const data: ChartData<'line'> = {
+    labels: timeline.map(p => fmtShort(p.date)),
+    datasets: skills.map((skill, i) => {
+      const color = SKILL_COLORS[i % SKILL_COLORS.length];
+      return {
+        label: skill.name,
+        data: timeline.map(p => {
+          const gap = p.gap[skill.code];
+          return gap == null ? null : Math.round(gap);
+        }),
+        borderColor: color,
+        backgroundColor: color,
+        spanGaps: true,
+        cubicInterpolationMode: 'monotone' as const,
+        borderWidth: 2.5,
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#fff',
+        pointBorderWidth: 2,
+      };
+    }),
+  };
+
+  const options: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: ANIMATION,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, pointStyle: 'circle', color: MUTED, font: FONT, padding: 14 } },
+      tooltip: {
+        ...tooltipStyle,
+        callbacks: {
+          title: (items) => fmtLong(timeline[items[0].dataIndex].date),
+          label: (item) => {
+            const v = Number(item.raw);
+            return `${item.dataset.label}: ${v > 0 ? '+' : ''}${v} p.p. em relação ao esperado`;
+          },
+        },
+      },
+    },
+    scales: {
+      y: {
+        suggestedMin: -30, suggestedMax: 30,
+        ticks: { color: MUTED, font: FONT, callback: (v) => `${Number(v) > 0 ? '+' : ''}${v}` },
+        // A linha do zero (o esperado) fica mais forte que o resto da grade.
+        grid: { color: (ctx) => ctx.tick.value === 0 ? NAVY : GRID, lineWidth: (ctx) => ctx.tick.value === 0 ? 1.5 : 1 },
+        border: { display: false },
+        title: { display: true, text: 'pontos percentuais vs. esperado', color: MUTED, font: FONT },
+      },
+      x: { ticks: { color: MUTED, font: FONT }, grid: { display: false }, border: { display: false } },
     },
   };
 

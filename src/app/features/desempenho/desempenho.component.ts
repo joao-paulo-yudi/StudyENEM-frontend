@@ -1,5 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 import { PerformanceApi } from '../../core/api/performance.api';
 import { EvolutionMetric, buildAreaEvolutionChart, buildAreaRadarChart, buildEvolutionChart } from '../../core/charts/charts';
 import { AttemptSummaryDto, PerformanceSummaryDto, TopicPerformanceDto } from '../../core/models';
@@ -8,17 +10,25 @@ import { attemptLabel, formatDate, formatDuration, formatNumber, scoreColor } fr
 import { IconComponent } from '../../shared/ui/icon/icon.component';
 import { ChartComponent } from '../../shared/chart/chart.component';
 import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
+import { DiagnosticoHabilidadesComponent } from './diagnostico-habilidades.component';
+
+export type DesempenhoTab = 'geral' | 'habilidades';
 
 @Component({
   selector: 'app-desempenho',
   standalone: true,
-  imports: [AdSlotComponent, RouterLink, ChartComponent, IconComponent],
+  imports: [AdSlotComponent, RouterLink, ChartComponent, IconComponent, DiagnosticoHabilidadesComponent],
   templateUrl: './desempenho.component.html',
   styleUrl: './desempenho.component.css',
 })
 export class DesempenhoComponent implements OnInit {
   private performance = inject(PerformanceApi);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  /** Aba ativa, na URL (?aba=habilidades) para o plano e a tela inicial poderem abrir direto no diagnóstico. */
+  readonly tab = toSignal(this.route.queryParamMap.pipe(map(p => (p.get('aba') === 'habilidades' ? 'habilidades' : 'geral') as DesempenhoTab)),
+    { initialValue: 'geral' as DesempenhoTab });
 
   data = signal<PerformanceSummaryDto | null>(null);
   loadError = signal(false);
@@ -46,6 +56,10 @@ export class DesempenhoComponent implements OnInit {
       next: d => this.data.set(d),
       error: () => this.loadError.set(true),
     });
+  }
+
+  selectTab(tab: DesempenhoTab) {
+    this.router.navigate([], { relativeTo: this.route, queryParams: { aba: tab === 'geral' ? null : tab }, replaceUrl: true });
   }
 
   openResult(a: AttemptSummaryDto) { this.router.navigate(['/resultado', a.attemptId]); }
