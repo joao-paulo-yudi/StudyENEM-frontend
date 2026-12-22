@@ -9,6 +9,7 @@ export interface ExamConfig {
   count: number;
   foreignLanguage: ForeignLanguage;
   timed: boolean;
+  year?: number;
 }
 
 /** Estado do simulado em andamento (questões, respostas e tempo por questão). */

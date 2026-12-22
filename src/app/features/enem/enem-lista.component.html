@@ -9,6 +9,14 @@
     </div>
   </header>
 
+  @if (years().length > 1) {
+    <nav class="year-nav" aria-label="Edições do ENEM">
+      @for (y of years(); track y) {
+        <a class="tag" [routerLink]="['/enem', y]" [attr.aria-current]="y === year() ? 'page' : null">{{ y }}</a>
+      }
+    </nav>
+  }
+
   @if (loadError()) {
     <div class="panel empty">Não foi possível carregar as questões agora. Tente de novo em instantes.</div>
   } @else if (questions() === null) {
