@@ -103,13 +103,13 @@
           <span class="toolbar-label" id="lbl-prio">Prioridade</span>
           <div class="segmented" role="group" aria-labelledby="lbl-prio">
             @for (f of filters; track f.id) {
-              <button type="button" [attr.aria-pressed]="filter() === f.id" (click)="filter.set(f.id)">{{ f.label }}</button>
+              <button type="button" [attr.aria-pressed]="filter() === f.id" (click)="setFilter(f.id)">{{ f.label }}</button>
             }
           </div>
         </div>
 
         <ol class="panel panel-flush plan fade-in" role="tabpanel">
-          @for (item of filtered(); track item.topicId) {
+          @for (item of visible(); track item.topicId) {
             <li class="item" [style.--area]="areaColor(item.areaCode)">
               <div class="item-row">
                 <span class="step num" aria-hidden="true">{{ item.step }}</span>
@@ -122,19 +122,20 @@
                     <span class="item-area" [style.color]="areaInk(item.areaCode)">
                       <span class="area-badge area-badge-sm" [style.background]="areaSoft(item.areaCode)" [style.color]="areaInk(item.areaCode)" aria-hidden="true"><app-icon [name]="areaIcon(item.areaCode)" [size]="12" [stroke]="2" /></span>{{ areaShort(item.areaCode) }}
                     </span>
-                    · {{ item.subject }} · {{ item.reason }}
+                    @if (item.subject !== areaShort(item.areaCode)) { · {{ item.subject }} }
                   </p>
                   <p class="item-meta num">
-                    <span><app-icon name="clock" [size]="13" /> {{ duration(item.estimatedMinutes) }} de estudo</span>
-                    <span><app-icon name="task" [size]="13" /> {{ item.recommendedQuestions }} questões</span>
                     @if (item.estimatedMastery !== null) {
                       <span title="Probabilidade estimada de você já dominar o conteúdo, considerando a dificuldade de cada questão e o tempo desde a última prática">
                         Domínio <strong [style.color]="masteryColor(item.estimatedMastery)">{{ fmt(item.estimatedMastery) }}%</strong>
                         @if (item.insufficientEvidence) { <span class="few">poucas respostas</span> }
                       </span>
+                    } @else {
+                      <span title="Índice de dificuldade do conteúdo para você: 0 é sem erros, 1 é só erros">Índice <strong>{{ fmt(item.difficultyIndex, 2) }}</strong></span>
                     }
-                    <span>Acertos <strong>{{ item.mastery }}%</strong></span>
-                    <span>Índice de dificuldade <strong>{{ fmt(item.difficultyIndex, 2) }}</strong></span>
+                    <span>{{ evidence(item) }}</span>
+                    <span><app-icon name="clock" [size]="13" /> {{ duration(item.estimatedMinutes) }}</span>
+                    <span><app-icon name="task" [size]="13" /> {{ item.recommendedQuestions }} questões</span>
                   </p>
                 </div>
                 <div class="item-actions">
@@ -149,9 +150,8 @@
 
               @if (hasSources(item)) {
                 <button class="toggle" (click)="toggle(item)" [attr.aria-expanded]="isExpanded(item)">
+                  <span>{{ isExpanded(item) ? 'Ocultar fontes' : 'Onde estudar' }} <span class="muted">({{ sourcesLabel(item) }})</span></span>
                   <app-icon [name]="isExpanded(item) ? 'chevron-up' : 'chevron-down'" [size]="15" />
-                  {{ isExpanded(item) ? 'Ocultar onde estudar' : 'Onde estudar' }}
-                  <span class="muted">· {{ item.material ? 'aula da plataforma, ' : '' }}{{ videoCount(item) }} vídeos, {{ exerciseCount(item) }} links</span>
                 </button>
 
                 @if (isExpanded(item)) {
@@ -202,6 +202,13 @@
             <li class="empty">Nenhum conteúdo com essa prioridade.</li>
           }
         </ol>
+        @if (hiddenCount() > 0) {
+          <div class="more">
+            <button type="button" class="btn btn-ghost" (click)="showMore()">
+              Mostrar mais {{ Math.min(hiddenCount(), pageSize) }} de {{ hiddenCount() }} conteúdos <app-icon name="chevron-down" [size]="15" />
+            </button>
+          </div>
+        }
       } @else {
         <p class="intro">
           Os {{ scheduledTopics() }} conteúdos com menor domínio distribuídos na semana, com cerca de duas horas por dia

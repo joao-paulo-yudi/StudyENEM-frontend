@@ -4,7 +4,15 @@ import { areaShort } from './areas';
 export const SECONDS_PER_QUESTION = 180;
 
 export function formatNumber(value: number, digits = 0): string {
+  // Sem "-0": um valor que arredonda para zero aparece como 0.
+  if (Math.round(value * 10 ** digits) === 0) value = 0;
   return value.toLocaleString('pt-BR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** Diferença com sinal, ex.: +12, −4 e 0 (o zero não leva sinal). */
+export function formatSigned(value: number, digits = 0): string {
+  const text = formatNumber(value, digits);
+  return Math.round(value * 10 ** digits) > 0 ? '+' + text : text;
 }
 
 /** 45s · 2min 10s · 38min · 1h 05min */
