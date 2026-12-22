@@ -87,7 +87,7 @@
               <span>
                 @if (a.tri) {
                   Nota TRI <strong class="num">{{ fmt(a.tri.score) }}</strong>
-                  <span class="muted num">± {{ fmt(a.tri.standardError) }} · {{ a.tri.items }} {{ a.tri.items === 1 ? 'item' : 'itens' }}</span>
+                  <span class="muted num">&nbsp;± {{ fmt(a.tri.standardError) }} · {{ a.tri.items }} {{ a.tri.items === 1 ? 'item' : 'itens' }}</span>
                 } @else {
                   <span class="muted">Sem nota TRI: nenhum item com parâmetros do INEP neste simulado</span>
                 }
@@ -184,6 +184,10 @@
       <a class="btn btn-primary btn-lg" routerLink="/simulado">Novo simulado <app-icon name="arrow-right" [size]="16" [stroke]="2.2" /></a>
       <a class="btn btn-secondary btn-lg" routerLink="/plano">Ver plano de estudos</a>
     </div>
+    <p class="skills-link">
+      Errou por falta de base? Veja se gráficos, leitura ou contas estão pesando em
+      <a class="link" routerLink="/desempenho" [queryParams]="{ aba: 'habilidades' }">Habilidades fundamentais</a>.
+    </p>
   }
   <app-ad-slot screen="resultado" />
 </div>

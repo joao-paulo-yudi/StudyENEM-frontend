@@ -64,3 +64,5 @@
   .actions { flex-direction: row; flex-wrap: wrap; margin-top: 32px; }
   .actions .btn { width: auto; }
 }
+
+.skills-link { margin-top: 16px; font-size: 13.5px; color: var(--muted); text-align: center; }
