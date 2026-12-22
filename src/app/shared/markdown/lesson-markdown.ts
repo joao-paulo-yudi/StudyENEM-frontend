@@ -1,6 +1,6 @@
 /**
  * Markdown das aulas da plataforma: títulos (## e ###), parágrafos, listas (com marcador e numeradas), tabelas,
- * citações (> ...) usadas como quadros de destaque, linha horizontal (---), negrito, itálico, `código` e links.
+ * citações (> ...) usadas como quadros de destaque ("> **Respostas:**" vira um bloco recolhido), linha horizontal (---), negrito, itálico, `código` e links.
  *
  * O texto é escapado antes de qualquer conversão; links só são aceitos para https:// ou caminhos internos (/...).
  * Por isso o leitor de aulas liga o resultado sem o sanitizador do Angular, que removeria os ids dos títulos
@@ -108,6 +108,14 @@ export function renderLesson(source: string): RenderedLesson {
       while (i < lines.length && lines[i].trimStart().startsWith('>')) {
         quote.push(lines[i].trimStart().replace(/^>\s?/, ''));
         i++;
+      }
+      // "> **Respostas:** ..." vira um bloco recolhido: o aluno tenta resolver antes de conferir.
+      const answers = /^\s*\*\*Respostas:?\*\*:?\s*/i;
+      if (answers.test(quote[0])) {
+        quote[0] = quote[0].replace(answers, '');
+        const body = renderLesson(quote.join('\n')).html;
+        out.push(`<details class="answers"><summary>Ver respostas</summary><div class="answers-body">${body}</div></details>`);
+        continue;
       }
       const inner = renderLesson(quote.join('\n')).html;
       const kind = /^\s*\*\*(atenção|cuidado|erro comum)/i.test(quote[0]) ? 'callout-warn'

@@ -10,6 +10,7 @@ import { MaterialDto, MaterialSummaryDto } from '../../core/models';
 import { areaInk, areaShort, areaSoft } from '../../core/utils/areas';
 import { LessonHeading, renderLesson } from '../../shared/markdown/lesson-markdown';
 import { IconComponent } from '../../shared/ui/icon/icon.component';
+import { AdSlotComponent } from '../../shared/ads/ad-slot.component';
 
 /**
  * Leitura de uma aula (/materiais/MAT-POR): sumário com as seções, o texto, os códigos das habilidades da BNCC e
@@ -18,7 +19,7 @@ import { IconComponent } from '../../shared/ui/icon/icon.component';
 @Component({
   selector: 'app-material',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [AdSlotComponent, RouterLink, IconComponent],
   templateUrl: './material.component.html',
   styleUrl: './material.component.css',
 })

@@ -7,7 +7,8 @@ import { CookieConsentService } from '../../core/legal/legal';
 /**
  * Bloco de anúncio do Google AdSense no fim de uma tela. Só aparece quando o servidor tem anúncios
  * configurados para a tela (Ads__Slots__<tela>) e o usuário os permitiu no aviso de cookies.
- * Nunca é usado durante a prova, no login ou nas páginas legais.
+ * Fica sempre depois do conteúdo e longe dos botões de ação, para não ser clicado por engano. Nunca é usado
+ * durante a prova, no login, na conta, no Como funciona ou nas páginas legais.
  */
 @Component({
   selector: 'app-ad-slot',
@@ -32,7 +33,7 @@ import { CookieConsentService } from '../../core/legal/legal';
   `],
 })
 export class AdSlotComponent {
-  /** Tela onde o bloco está: inicio, questoes, questao, home, resultado, desempenho ou plano. */
+  /** Tela onde o bloco está: inicio, questoes, questao, materiais, material, home, resultado, desempenho ou plano. */
   readonly screen = input.required<string>();
 
   private readonly site = inject(SiteConfigService);

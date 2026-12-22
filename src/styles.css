@@ -455,6 +455,17 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
 .lesson .callout-note { background: var(--info-soft); border-color: var(--navy-3); }
 .lesson .callout-tip { background: var(--hl-soft); border-color: var(--hl); }
 .lesson .callout-warn { background: var(--danger-soft); border-color: var(--danger); }
+.lesson .answers { margin: 6px 0 18px; border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); background: var(--surface); }
+.lesson .answers summary {
+  cursor: pointer; padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--brand-ink);
+  list-style: none; display: flex; align-items: center; gap: 8px; border-radius: var(--radius-sm);
+}
+.lesson .answers summary::-webkit-details-marker { display: none; }
+.lesson .answers summary::before { content: '▸'; transition: transform .2s var(--ease); }
+.lesson .answers[open] summary::before { transform: rotate(90deg); }
+.lesson .answers summary:hover { background: var(--surface-2); }
+.lesson .answers-body { padding: 2px 14px 12px; font-size: 15px; }
+.lesson .answers-body p:last-child { margin-bottom: 0; }
 .opt-text .md-img, .q-option-text .md-img { max-height: 220px; }
 
 /* ── Diálogos ─────────────────────────────────────────────── */

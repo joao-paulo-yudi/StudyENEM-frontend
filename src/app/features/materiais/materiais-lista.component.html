@@ -23,7 +23,7 @@
         <input class="input" type="search" placeholder="Buscar: porcentagem, genética, Revolução Francesa…"
                [value]="query()" (input)="query.set($any($event.target).value)" />
       </label>
-      <p class="totals muted">{{ materials()!.length }} aulas · cerca de {{ hours(totalMinutes()) }} de leitura</p>
+      <p class="totals muted">{{ materials()!.length }} {{ materials()!.length === 1 ? 'aula' : 'aulas' }} · cerca de {{ hours(totalMinutes()) }} de leitura</p>
     </div>
 
     <nav class="area-nav" aria-label="Seções">
@@ -77,7 +77,7 @@
 
         @for (s of a.subjects; track s.subject) {
           <div class="subject">
-            <h3 class="subject-title">{{ s.subject }} <span class="muted">· {{ s.count }} aulas</span></h3>
+            <h3 class="subject-title">{{ s.subject }} <span class="muted">· {{ s.count }} {{ s.count === 1 ? 'aula' : 'aulas' }}</span></h3>
             @for (u of s.units; track u.unit) {
               @if (u.unit) { <p class="unit">{{ u.unit }}</p> }
               <ul class="panel panel-flush m-list">
@@ -105,5 +105,7 @@
       (BNCC, Ensino Médio). Material próprio do EstudEnem, de uso livre para estudo.
       <a routerLink="/como-funciona">Como a plataforma funciona</a>
     </p>
+
+    <app-ad-slot screen="materiais" />
   }
 </div>
