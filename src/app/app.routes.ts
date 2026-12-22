@@ -2,12 +2,15 @@ import { Routes } from '@angular/router';
 import { authGuard, landingGuard, loginGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
-  // Páginas públicas, abertas sem login e indexáveis: a inicial e as questões oficiais do ENEM.
+  // Páginas públicas, abertas sem login e indexáveis: a inicial, as questões oficiais do ENEM e os materiais.
   { path: '', pathMatch: 'full', canActivate: [landingGuard], title: 'EstudEnem — simulados do ENEM com nota TRI e plano de estudos',
     loadComponent: () => import('./features/inicio/inicio.component').then(m => m.InicioComponent) },
   { path: 'enem',        loadComponent: () => import('./features/enem/enem-lista.component').then(m => m.EnemListaComponent) },
   { path: 'enem/:ano',   loadComponent: () => import('./features/enem/enem-lista.component').then(m => m.EnemListaComponent) },
   { path: 'enem/:ano/questao/:slug', loadComponent: () => import('./features/enem/enem-questao.component').then(m => m.EnemQuestaoComponent) },
+  // Materiais de estudo da plataforma: também públicos.
+  { path: 'materiais',   loadComponent: () => import('./features/materiais/materiais-lista.component').then(m => m.MateriaisListaComponent) },
+  { path: 'materiais/:codigo', loadComponent: () => import('./features/materiais/material.component').then(m => m.MaterialComponent) },
   { path: 'login',       canActivate: [loginGuard], title: 'Entrar', loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent) },
   { path: 'home',        canActivate: [authGuard], title: 'Início', loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent) },
   { path: 'simulado',    canActivate: [authGuard], title: 'Simulado', loadComponent: () => import('./features/simulado/simulado-config.component').then(m => m.SimuladoConfigComponent) },

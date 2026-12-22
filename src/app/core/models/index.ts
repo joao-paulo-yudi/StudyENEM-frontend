@@ -7,3 +7,4 @@ export * from './dashboard.models';
 export * from './study-plan.models';
 export * from './site-config.models';
 export * from './public-question.models';
+export * from './material.models';

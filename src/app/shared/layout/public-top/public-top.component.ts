@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LogoComponent } from '../../ui/logo/logo.component';
 
-/** Cabeçalho das páginas públicas (início e questões do ENEM) para quem não entrou na conta. */
+/** Cabeçalho das páginas públicas (início, questões do ENEM, materiais) para quem não entrou na conta. */
 @Component({
   selector: 'app-public-top',
   standalone: true,
@@ -14,6 +14,7 @@ import { LogoComponent } from '../../ui/logo/logo.component';
         <a routerLink="/" class="public-logo" aria-label="EstudEnem, página inicial"><app-logo /></a>
         <nav class="public-nav" aria-label="Principal">
           <a routerLink="/enem" routerLinkActive="active" class="public-link">Questões do ENEM</a>
+          <a routerLink="/materiais" routerLinkActive="active" class="public-link">Materiais</a>
           <a routerLink="/login" class="public-link">Entrar</a>
           <a routerLink="/login" [queryParams]="{ modo: 'cadastro' }" class="btn btn-primary btn-sm">Criar conta</a>
         </nav>

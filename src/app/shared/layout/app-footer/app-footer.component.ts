@@ -13,6 +13,7 @@ import { CookieConsentService, LEGAL } from '../../../core/legal/legal';
       <div class="footer-inner">
         <span>{{ LEGAL.product }} · projeto acadêmico gratuito · IFSP Campus Salto</span>
         <nav class="footer-links" aria-label="Informações legais">
+          <a routerLink="/materiais">Materiais</a>
           <a routerLink="/legal/privacidade">Privacidade</a>
           <a routerLink="/legal/termos">Termos</a>
           <button type="button" (click)="cookies.openPanel()">Cookies</button>

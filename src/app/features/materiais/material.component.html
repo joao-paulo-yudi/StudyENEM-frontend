@@ -1,0 +1,98 @@
+<div class="page lesson-page">
+  @if (notFound()) {
+    <div class="panel empty">
+      <p class="empty-title">Material não encontrado</p>
+      <p>O endereço pode ter mudado. <a class="link" routerLink="/materiais">Ver todos os materiais</a></p>
+    </div>
+  } @else if (!material()) {
+    <div class="loading" role="status">Carregando…</div>
+  } @else {
+    <nav class="crumbs" aria-label="Você está em">
+      <a routerLink="/materiais">Materiais</a>
+      <span aria-hidden="true">/</span>
+      @if (info()!.kind === 'habilidade') {
+        <span>Habilidades fundamentais</span>
+      } @else {
+        <span>{{ areaShort(info()!.areaCode) }}</span>
+        @if (info()!.subject) { <span aria-hidden="true">/</span><span>{{ info()!.subject }}</span> }
+      }
+    </nav>
+
+    <div class="lesson-layout">
+      <article class="lesson-main">
+        <header class="lesson-head">
+          <div class="lesson-tags">
+            @if (info()!.kind === 'habilidade') {
+              <span class="tag skill-tag">Habilidade fundamental</span>
+            } @else {
+              <span class="tag" [style.background]="areaSoft(info()!.areaCode)" [style.color]="areaInk(info()!.areaCode)">{{ areaShort(info()!.areaCode) }}</span>
+              @if (info()!.unit) { <span class="tag tag-plain">{{ info()!.unit }}</span> }
+            }
+            <span class="tag tag-plain"><app-icon name="clock" [size]="13" /> {{ info()!.minutes }} min de leitura</span>
+          </div>
+          <h1 class="lesson-title">{{ info()!.title }}</h1>
+          <p class="lesson-lead">{{ info()!.summary }}</p>
+        </header>
+
+        <div class="lesson" [innerHTML]="html()"></div>
+
+        <section class="practice panel" aria-labelledby="titulo-treino">
+          <div>
+            <h2 class="practice-title" id="titulo-treino">Hora de praticar</h2>
+            <p class="muted">
+              @if (info()!.kind === 'habilidade') {
+                Um treino com questões reais do ENEM que exigem esta habilidade, de várias áreas.
+              } @else {
+                Um treino com questões reais do ENEM sobre este conteúdo, com correção e nota pela TRI.
+              }
+            </p>
+          </div>
+          @if (session.isLoggedIn) {
+            <a class="btn btn-primary" routerLink="/simulado" [queryParams]="practiceParams()">
+              <app-icon name="play" [size]="16" /> Treinar agora
+            </a>
+          } @else {
+            <a class="btn btn-primary" routerLink="/login" [queryParams]="{ modo: 'cadastro' }">Criar conta grátis para treinar</a>
+          }
+        </section>
+
+        <nav class="pager" aria-label="Outras aulas">
+          @if (neighbours().previous; as prev) {
+            <a class="pager-link" [routerLink]="['/materiais', prev.code]">
+              <span class="pager-dir"><app-icon name="arrow-left" [size]="14" /> Anterior</span>
+              <span class="pager-title">{{ prev.title }}</span>
+            </a>
+          } @else { <span></span> }
+          @if (neighbours().next; as next) {
+            <a class="pager-link pager-next" [routerLink]="['/materiais', next.code]">
+              <span class="pager-dir">Próxima <app-icon name="arrow-right" [size]="14" /></span>
+              <span class="pager-title">{{ next.title }}</span>
+            </a>
+          }
+        </nav>
+      </article>
+
+      <aside class="lesson-aside">
+        @if (headings().length) {
+          <nav class="toc panel" aria-label="Nesta aula">
+            <p class="toc-title">Nesta aula</p>
+            <ol>
+              @for (h of headings(); track h.id) {
+                <li><a [href]="'#' + h.id" (click)="$event.preventDefault(); jump(h.id)">{{ h.text }}</a></li>
+              }
+            </ol>
+          </nav>
+        }
+        @if (bnccCodes().length) {
+          <div class="bncc panel">
+            <p class="toc-title">Habilidades da BNCC</p>
+            <p class="bncc-codes">
+              @for (c of bnccCodes(); track c) { <code>{{ c }}</code> }
+            </p>
+            <p class="bncc-note">Códigos da Base Nacional Comum Curricular (Ensino Médio) trabalhados nesta aula.</p>
+          </div>
+        }
+      </aside>
+    </div>
+  }
+</div>
