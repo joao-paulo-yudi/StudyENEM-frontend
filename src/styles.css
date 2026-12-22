@@ -260,6 +260,17 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
   background: var(--navy); color: #fff; font-weight: 650;
 }
 
+/* Chips que rolam na horizontal no celular, em vez de quebrar em várias linhas. */
+@media (max-width: 720px) {
+  .chips-scroll {
+    flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .chips-scroll button { flex: none; white-space: nowrap; }
+  .section-head-stack { flex-direction: column; align-items: stretch; }
+}
+
 /* Variante que ocupa a largura toda com botões iguais (celular). */
 .segmented-fill { display: flex; flex-wrap: nowrap; width: 100%; }
 .segmented-fill button { flex: 1 1 0; min-width: 0; padding: 0 6px; }

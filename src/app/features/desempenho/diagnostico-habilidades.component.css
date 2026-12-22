@@ -82,3 +82,6 @@
   .skill-bar { grid-column: 1 / -1; grid-row: 2; }
   .table-stack .meter { flex: 1; max-width: 220px; min-width: 0; }
 }
+
+/* Com uma área filtrada, a coluna Área só repetiria o filtro. */
+.one-area th:nth-child(2), .one-area td:nth-child(2) { display: none; }
