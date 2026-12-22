@@ -37,7 +37,8 @@ export class SimuladoConfigComponent implements OnInit {
 
   mode = signal<'geral' | 'foco'>('geral');
   areaCode = signal<AreaCode | ''>('');
-  topic = signal<{ id: number; name: string } | null>(null);
+  /** Treino vindo do plano ou de um material: um conteúdo (por id ou código) ou uma habilidade fundamental. */
+  topic = signal<{ id?: number; code?: string; skill?: string; name: string } | null>(null);
   count = signal(10);
   language = signal<ForeignLanguage>('ingles');
   timer = signal(true);
@@ -64,10 +65,15 @@ export class SimuladoConfigComponent implements OnInit {
   ngOnInit() {
     const params = this.route.snapshot.queryParamMap;
     const topicId = Number(params.get('topic'));
+    const topicCode = params.get('topicCode');
+    const skill = params.get('skill');
     const area = params.get('area');
-    if (topicId) {
+    if (topicId || topicCode) {
       this.mode.set('foco');
-      this.topic.set({ id: topicId, name: params.get('topicName') ?? 'Conteúdo selecionado' });
+      this.topic.set({ id: topicId || undefined, code: topicCode ?? undefined, name: params.get('topicName') ?? 'Conteúdo selecionado' });
+    } else if (skill) {
+      this.mode.set('foco');
+      this.topic.set({ skill, name: params.get('topicName') ?? 'Habilidade fundamental' });
     } else if (area && getAreaByCode(area)) {
       this.mode.set('foco');
       this.areaCode.set(area as AreaCode);
@@ -111,7 +117,8 @@ export class SimuladoConfigComponent implements OnInit {
   yearLabel = computed(() => this.year() ? `ENEM ${this.year()}` : 'Todas as edições');
 
   /** Rótulo do modo no resumo. */
-  modeLabel = computed(() => this.topic() ? 'Treino de conteúdo' : this.mode() === 'foco' ? 'Foco em uma área' : 'Simulado geral');
+  modeLabel = computed(() => this.topic()?.skill ? 'Treino de habilidade' : this.topic() ? 'Treino de conteúdo'
+    : this.mode() === 'foco' ? 'Foco em uma área' : 'Simulado geral');
 
   start() {
     if (!this.canStart()) return;
@@ -123,6 +130,8 @@ export class SimuladoConfigComponent implements OnInit {
       mode: this.mode(),
       areaCode: this.mode() === 'foco' && !topic ? (this.areaCode() || undefined) : undefined,
       topicId: topic?.id,
+      topicCode: topic?.code,
+      foundationalSkillCode: topic?.skill,
       topicName: topic?.name,
       count: this.count(),
       foreignLanguage: this.language(),
@@ -135,6 +144,8 @@ export class SimuladoConfigComponent implements OnInit {
       count: config.count,
       areaCode: config.areaCode,
       topicId: config.topicId,
+      topicCode: config.topicCode,
+      foundationalSkillCode: config.foundationalSkillCode,
       foreignLanguage: config.foreignLanguage,
       timed: config.timed,
       year: config.year,

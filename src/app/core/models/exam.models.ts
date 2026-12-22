@@ -5,6 +5,10 @@ import { AlternativeDto } from './question.models';
 export interface StartAttemptDto {
   mode: 'geral' | 'foco'; count: number;
   areaCode?: AreaCode; topicId?: number;
+  /** Código do objeto de conhecimento da BNCC (ex.: MAT-PRO), alternativa ao topicId. */
+  topicCode?: string;
+  /** Treino de uma habilidade fundamental (ex.: GRAFICO): questões de todas as áreas que a exigem. */
+  foundationalSkillCode?: string;
   foreignLanguage: ForeignLanguage; timed: boolean;
   /** Edição do ENEM; sem ela, as questões são sorteadas entre todas. */
   year?: number;

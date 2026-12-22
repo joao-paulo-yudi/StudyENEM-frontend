@@ -5,6 +5,8 @@ export interface ExamConfig {
   mode: 'geral' | 'foco';
   areaCode?: AreaCode;
   topicId?: number;
+  topicCode?: string;
+  foundationalSkillCode?: string;
   topicName?: string;
   count: number;
   foreignLanguage: ForeignLanguage;
