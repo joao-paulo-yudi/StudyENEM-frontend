@@ -442,7 +442,7 @@ body.with-tabbar .app-shell { padding-bottom: calc(var(--tabbar-h) + env(safe-ar
 .lesson .li-tail { display: block; margin-top: 4px; }
 .lesson li::marker { color: var(--brand-ink); font-weight: 700; }
 .lesson strong { color: var(--ink); font-weight: 650; }
-.lesson a { color: var(--brand-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(168, 53, 10, .3); }
+.lesson a:not(.btn) { color: var(--brand-ink); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(168, 53, 10, .3); }
 .lesson code { font-size: .88em; background: var(--surface-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 5px; color: var(--ink); white-space: nowrap; }
 .lesson hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
 .lesson .table-wrap { overflow-x: auto; margin: 4px 0 18px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
