@@ -3,7 +3,7 @@ import { authGuard, landingGuard, loginGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   // Páginas públicas, abertas sem login e indexáveis: a inicial, as questões oficiais do ENEM e os materiais.
-  { path: '', pathMatch: 'full', canActivate: [landingGuard], title: 'EstudEnem — simulados do ENEM com nota TRI e plano de estudos',
+  { path: '', pathMatch: 'full', canActivate: [landingGuard], title: 'EstudEnem - Simulados do ENEM',
     loadComponent: () => import('./features/inicio/inicio.component').then(m => m.InicioComponent) },
   { path: 'enem',        loadComponent: () => import('./features/enem/enem-lista.component').then(m => m.EnemListaComponent) },
   { path: 'enem/:ano',   loadComponent: () => import('./features/enem/enem-lista.component').then(m => m.EnemListaComponent) },
