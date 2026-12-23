@@ -18,8 +18,8 @@ import { LogoComponent } from '../../ui/logo/logo.component';
           <a routerLink="/como-funciona" routerLinkActive="active" class="public-link">Como funciona</a>
         </nav>
         <div class="public-account">
-          <a routerLink="/login" class="public-link">Entrar</a>
-          <a routerLink="/login" [queryParams]="{ modo: 'cadastro' }" class="btn btn-primary btn-sm">Criar conta</a>
+          <a routerLink="/login" class="btn btn-secondary account-btn">Entrar</a>
+          <a routerLink="/login" [queryParams]="{ modo: 'cadastro' }" class="btn btn-primary account-btn">Criar conta</a>
         </div>
       </div>
     </header>
@@ -36,7 +36,9 @@ import { LogoComponent } from '../../ui/logo/logo.component';
       align-items: center; gap: 4px 12px;
     }
     .public-logo { grid-area: logo; display: inline-flex; }
-    .public-account { grid-area: account; justify-self: end; display: flex; align-items: center; gap: 4px; }
+    /* Entrar (contornado) e Criar conta (preenchido) são as ações principais: botões de verdade, bem separados. */
+    .public-account { grid-area: account; justify-self: end; display: flex; align-items: center; gap: 10px; }
+    .account-btn { height: 40px; padding: 0 16px; font-size: 14px; font-weight: 700; white-space: nowrap; }
     .public-sections {
       grid-area: sections; display: flex; gap: 4px; margin: 0 -16px; padding: 2px 12px 6px;
       overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
@@ -54,6 +56,8 @@ import { LogoComponent } from '../../ui/logo/logo.component';
       }
       .public-sections { margin: 0; padding: 0; justify-content: flex-end; overflow: visible; }
       .public-sections .public-link.active { background: none; }
+      .public-account { gap: 12px; margin-left: 12px; padding-left: 24px; border-left: 1px solid var(--line); }
+      .account-btn { height: 42px; padding: 0 20px; }
     }
   `],
 })
